@@ -1,0 +1,48 @@
+# Папки, генерируемые Unity
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+
+# Папки кэша и системных данных
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# Файлы, создаваемые Visual Studio, Rider и другими IDE
+.vs/
+.idea/
+.gradle/
+ExportedObj/
+.consulo/
+*.csproj
+*.unityproj
+*.sln
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+
+# Файлы кэша и сборок Unity
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+sysinfo.txt
+
+# Сборки (билды)
+*.apk
+*.aab
+*.unitypackage
+*.app
+
+# Папка с краш-логами
+crashlytics-build.properties
