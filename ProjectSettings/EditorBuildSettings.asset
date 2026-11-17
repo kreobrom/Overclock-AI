@@ -8,5 +8,11 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/OverClock AI/Scenes/SampleScene01.unity
     guid: 99c9720ab356a0642a771bea13969a05
+  - enabled: 1
+    path: Assets/OverClock AI/Scenes/SkillCheckScene.unity
+    guid: 8319b996eb50a484a8f281e66d9c04cb
+  - enabled: 1
+    path: Assets/OverClock AI/Scenes/QueensScene.unity
+    guid: 425ccc70ea67df74098278fa4d8cd117
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

@@ -27,7 +27,7 @@ public class TilesBase : MonoBehaviour
     public GameObject highlightSERV;
     public GameObject highlightGEN;
     public GameObject highlightDR;
-
+   
 
     void Awake()
     {
@@ -37,7 +37,7 @@ public class TilesBase : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-
+        
     }
 
     void GiveName()
@@ -47,22 +47,22 @@ public class TilesBase : MonoBehaviour
         x = nam.Substring(3, 2);
         y = nam.Substring(6, 2);
 
-        if (obj == "CM") { comp.SetActive(true); IsFree = false; }
-        else if (obj == "GN") { gen.SetActive(true); IsFree = false; }
-        else if (obj == "DR") { door.SetActive(true); IsFree = false; }
+        if(obj=="CM"){comp.SetActive(true); IsFree = false; }
+        else if(obj=="GN"){ gen.SetActive(true); IsFree = false; }
+        else if (obj=="DR"){ door.SetActive(true); IsFree = false; }
     }
 
 
     public void Hightlight()
     {
-
+        
         string nam = gameObject.name;
         obj = nam.Substring(0, 2);
         x = nam.Substring(3, 2);
         y = nam.Substring(6, 2);
 
-        if (obj == "CM") { highlightCOM.SetActive(true); }
-        else if (obj == "GN") { highlightGEN.SetActive(true); }
+        if (obj == "CM") {highlightCOM.SetActive(true);}
+        else if (obj == "GN") { highlightGEN.SetActive(true);}
         //else if (obj == "DR") { highlightDR.SetActive(true); }
         else if (obj[0] == 'S') { highlightSERV.SetActive(true); }
     }

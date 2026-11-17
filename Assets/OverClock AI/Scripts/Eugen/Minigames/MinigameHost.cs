@@ -30,36 +30,33 @@ public class MinigameHost : MonoBehaviour
     selectionUI.Show(BuildChoices(), OnChoicePicked);
   }
 
-  // пока берём сложности первой игры каталога, рандом по всем играм позже
+  // пул сложностей всех игр каталога, из него случайно добираем карточки
   public List<MinigameChoice> BuildChoices()
   {
+    List<MinigameChoice> pool = CollectChoices();
     List<MinigameChoice> choices = new List<MinigameChoice>();
-    MinigameConfig config = database.Get(0);
-    if (config == null || config.presets.Count == 0) return choices;
-
-    List<DifficultyPreset> pool = new List<DifficultyPreset>(config.presets);
     int count = Mathf.Min(choiceCount, pool.Count);
 
     for (int i = 0; i < count; i++)
     {
       int index = UnityEngine.Random.Range(0, pool.Count);
-      choices.Add(new MinigameChoice(config, pool[index]));
+      choices.Add(pool[index]);
       pool.RemoveAt(index);
     }
 
     return choices;
   }
 
-  public void Play(MinigameConfig config, DifficultyPreset preset)
+  public void Play(MinigameChoice choice)
   {
-    IMinigame game = GetOrCreate(config);
+    IMinigame game = GetOrCreate(choice.config);
     if (game == null) return;
 
     CloseCurrentGame();
     currentGame = game;
 
     (game as MonoBehaviour).gameObject.SetActive(true);
-    game.ApplyPreset(preset);
+    choice.config.ApplyTo(game, choice.presetIndex);
     selectionUI.Hide();
   }
 
@@ -69,6 +66,21 @@ public class MinigameHost : MonoBehaviour
 
     (currentGame as MonoBehaviour).gameObject.SetActive(false);
     currentGame = null;
+  }
+
+  private List<MinigameChoice> CollectChoices()
+  {
+    List<MinigameChoice> pool = new List<MinigameChoice>();
+
+    for (int i = 0; i < database.configs.Count; i++)
+    {
+      MinigameConfig config = database.configs[i];
+      if (config == null || config.prefab == null) continue;
+
+      for (int preset = 0; preset < config.PresetCount; preset++) pool.Add(new MinigameChoice(config, preset));
+    }
+
+    return pool;
   }
 
   private IMinigame GetOrCreate(MinigameConfig config)
@@ -109,7 +121,7 @@ public class MinigameHost : MonoBehaviour
 
   private void OnChoicePicked(MinigameChoice choice)
   {
-    Play(choice.config, choice.preset);
+    Play(choice);
   }
 
   private void OnMinigameFinished(MinigameResult result)

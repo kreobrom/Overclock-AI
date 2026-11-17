@@ -77,6 +77,8 @@ public class MinigameSelectionUI : MonoBehaviour
 
   private void CreateCard(MinigameChoice choice, int index)
   {
+    MinigameCard data = choice.config.GetCard(choice.presetIndex);
+
     GameObject card = new GameObject("Card_" + index, typeof(RectTransform), typeof(Image), typeof(Button), typeof(LayoutElement));
     card.transform.SetParent(cardsRoot, false);
 
@@ -105,16 +107,16 @@ public class MinigameSelectionUI : MonoBehaviour
 
     TMP_Text difficulty = CreateText(card.transform, "Difficulty", 86f, 64f, difficultyFontSize, difficultyColor);
     difficulty.fontStyle = FontStyles.Bold;
-    difficulty.text = choice.preset.displayName;
+    difficulty.text = data.presetName;
 
     TMP_Text field = CreateText(card.transform, "Field", 178f, 40f, fieldFontSize, accentColor);
-    field.text = choice.preset.columns + " × " + choice.preset.rows;
+    field.text = data.field;
 
     TMP_Text rules = CreateText(card.transform, "Rules", 236f, 60f, metaFontSize, metaColor);
-    rules.text = Mathf.RoundToInt(choice.preset.roundTime) + " с   ·   штраф " + Mathf.RoundToInt(choice.preset.wrongPenalty);
+    rules.text = data.rules;
 
     TMP_Text reward = CreateText(card.transform, "Reward", 296f, 28f, rewardFontSize, rewardColor);
-    reward.text = "+" + choice.preset.moneyReward + " монет   ·   +" + choice.preset.experienceReward + " XP";
+    reward.text = "+" + data.moneyReward + " монет   ·   +" + data.experienceReward + " XP";
 
     TMP_Text hint = CreateText(card.transform, "Hint", cardSize.y - 54f, 26f, 16f, metaColor);
     hint.text = "НАЧАТЬ";

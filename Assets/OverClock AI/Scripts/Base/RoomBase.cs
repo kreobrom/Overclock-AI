@@ -27,22 +27,22 @@ public class RoomBase : MonoBehaviour
                 else if (j == 2 && i == 1) til.name = "CM."; //компуктер
                 else if (j == 0 && i == 1) til.name = "DR."; //дверь_вход
                 else { freeTiles++; til.name = "EM."; } //пустая клетка
-                                                        //S1, S2, S3 - сервера
+                                             //S1, S2, S3 - сервера
 
-                if (i < 10) til.name += "0" + i.ToString();
+                if (i < 10) til.name += "0"+i.ToString();
                 else til.name += i.ToString();
 
                 if (j < 10) til.name += ".0" + j.ToString();
                 else til.name += "." + j.ToString();
 
 
-                transform.position = new Vector3(transform.position.x + 3f, transform.position.y, transform.position.z);
+                transform.position = new Vector3(transform.position.x+3f, transform.position.y, transform.position.z);
 
                 TilesBase tb = til.GetComponent<TilesBase>();
-                if (tb != null) allTiles.Add(tb);
+                if (tb!=null) allTiles.Add(tb);
             }
 
-            transform.position = new Vector3(transform.position.x - 18f, transform.position.y, transform.position.z - 3f);
+            transform.position = new Vector3(transform.position.x-18f, transform.position.y, transform.position.z-3f);
         }
     }
 
@@ -60,7 +60,7 @@ public class RoomBase : MonoBehaviour
                 if (tile != highlightTile)
                 {
                     if (highlightTile != null) highlightTile.OffAll();
-                    highlightTile = tile;
+                        highlightTile = tile;
                     if (highlightTile != null) highlightTile.Hightlight();
                 }
             }
@@ -69,7 +69,7 @@ public class RoomBase : MonoBehaviour
 
 
 
-    }
+    }   
 
 
 }

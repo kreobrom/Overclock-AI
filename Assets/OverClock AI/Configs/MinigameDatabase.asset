@@ -14,3 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MinigameDatabase
   configs:
   - {fileID: 11400000, guid: d04e48e6fb78dcf448b687d13a44f5a0, type: 2}
+  - {fileID: 11400000, guid: 9bf32cd952fa733458b2bf55ce5fb017, type: 2}

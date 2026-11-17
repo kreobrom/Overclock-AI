@@ -6,7 +6,7 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
 
-
+[System.Serializable]
 public class WordTable
 {
   public int N;
@@ -83,7 +83,8 @@ public class WordCol
   }
 }
 
-// мини-игра «найди два числа»: клетки красятся по клику, «Проверить» сверяет выбранные с эталоном
+// <summary> Мини-игра «найди два постоянных числа». Размер поля (columns × rows), размер и шрифт клеток задаются в инспекторе, сетка пересобирается сама — в редакторе при изменении значений и в рантайме при старте. Управление только мышью: клик по клетке переключает её состояние серый → синий → красный → серый, кнопка «Проверить» сверяет синюю и красную клетки с эталонными числами.
+
 public class Words : MonoBehaviour, IMinigame
 {
   public enum CellState
@@ -94,20 +95,33 @@ public class Words : MonoBehaviour, IMinigame
   }
 
   [Header("Поле")]
+  [Tooltip("Сколько столбцов в сетке")]
   [Min(1)] public int columns = 9;
+  [Tooltip("Сколько строк в сетке")]
   [Min(1)] public int rows = 8;
+  [Tooltip("Контейнер сетки. Если пусто — найдётся существующий GridLayoutGroup или будет создан новый.")]
   public RectTransform gridRoot;
+  [Tooltip("Базовый размер клетки")]
   public Vector2 cellSize = new Vector2(100f, 76f);
+  [Tooltip("Отступ между клетками")]
   public Vector2 cellSpacing = new Vector2(10f, 10f);
+  [Tooltip("Размер шрифта клетки. 0 — подобрать автоматически под высоту клетки.")]
   public float cellFontSize = 30f;
+  [Tooltip("Шрифт клеток. Если пусто — берётся шрифт TMP по умолчанию.")]
   public TMP_FontAsset cellFont;
+  [Tooltip("Уменьшать клетки, чтобы поле влезало в Max Field Size")]
   public bool autoFit = true;
+  [Tooltip("Максимальный размер поля на экране (в единицах Canvas)")]
   public Vector2 maxFieldSize = new Vector2(1500f, 700f);
+  [Tooltip("Смещение центра поля относительно центра Canvas")]
   public Vector2 gridOffset = new Vector2(0f, -15f);
 
   [Header("Сложность")]
+  [Tooltip("Сколько секунд длится раунд")]
   public float roundTime = 30f;
+  [Tooltip("Сколько секунд снимается за неверную проверку")]
   public float wrongPenalty = 5f;
+  [Tooltip("Как часто перегенерируются все клетки, кроме эталонных")]
   public float refreshInterval = 0.6f;
 
   [Header("Эталонные числа")]
@@ -121,6 +135,7 @@ public class Words : MonoBehaviour, IMinigame
   [Header("Интерфейс")]
   public TMP_Text TimerField;
   public Button checkButton;
+  [Tooltip("Текущее время раунда (заполняется само)")]
   public float timer = 30f;
 
   [Header("Цвета клеток")]
@@ -131,6 +146,7 @@ public class Words : MonoBehaviour, IMinigame
   public UnityEvent WinStuffs = new UnityEvent();
   public UnityEvent LoseStuffs = new UnityEvent();
 
+  /// <summary>Хост получает это событие, когда раунд закончился.</summary>
   public event Action<MinigameResult> Finished;
 
   public List<string> Numbers { get; set; }
@@ -139,6 +155,7 @@ public class Words : MonoBehaviour, IMinigame
 
   [HideInInspector] public WordTable textTable;
 
+  // Что реально собрано сейчас — чтобы не пересобирать сетку без нужды.
   [SerializeField, HideInInspector] private int builtColumns;
   [SerializeField, HideInInspector] private int builtRows;
   [SerializeField, HideInInspector] private Vector2 builtCellSize;
@@ -153,6 +170,24 @@ public class Words : MonoBehaviour, IMinigame
   private Coroutine flashRoutine;
   private Coroutine shuffleRoutine;
   private Color timerBaseColor = Color.white;
+
+  /// <summary>Сколько сейчас выбрано клеток (0..2).</summary>
+  public int SelectedCount
+  {
+    get
+    {
+      int count = 0;
+      EnsureStates();
+      for (int i = 0; i < columns; i++)
+      {
+        for (int j = 0; j < rows; j++)
+        {
+          if (states[i, j] != CellState.Idle) count++;
+        }
+      }
+      return count;
+    }
+  }
 
   private void Awake()
   {
@@ -198,9 +233,15 @@ public class Words : MonoBehaviour, IMinigame
     StartShuffle();
   }
 
-  private bool NeedsRebuild()
+  #region Сборка поля
+
+  /// <summary>Нужно ли пересобрать сетку под текущие настройки инспектора.</summary>
+  public bool NeedsRebuild()
   {
+    if (columns < 1 || rows < 1) return false;
+
     if (gridRoot == null) gridRoot = FindGridRoot();
+    if (gridRoot == null) return true;
 
     if (builtColumns != columns || builtRows != rows) return true;
     if (builtCellSize != cellSize || builtCellSpacing != cellSpacing) return true;
@@ -223,6 +264,7 @@ public class Words : MonoBehaviour, IMinigame
     return false;
   }
 
+  /// <summary>Считает реальный размер клетки и отступа с учётом Auto Fit.</summary>
   private void ComputeEffectiveLayout(out Vector2 effectiveCell, out Vector2 effectiveSpacing)
   {
     effectiveCell = cellSize;
@@ -242,9 +284,16 @@ public class Words : MonoBehaviour, IMinigame
 
   private void EnsureField()
   {
+    if (gridRoot == null) gridRoot = FindGridRoot();
     if (NeedsRebuild()) RebuildField();
   }
 
+  /// <summary>
+  /// Приводит поле к настройкам инспектора: обновляет GridLayoutGroup, размер
+  /// контейнера и, если изменилось число клеток, пересоздаёт их.
+  /// Клетки, у которых размер поля совпал, не пересоздаются — меняется только
+  /// шрифт и раскладка.
+  /// </summary>
   [ContextMenu("Перестроить поле")]
   public void RebuildField()
   {
@@ -276,6 +325,7 @@ public class Words : MonoBehaviour, IMinigame
     layout.spacing = effectiveSpacing;
     layout.childAlignment = TextAnchor.UpperCenter;
 
+    // Контейнер держим по центру Canvas, чтобы поле любого размера стояло ровно.
     gridRoot.anchorMin = new Vector2(0.5f, 0.5f);
     gridRoot.anchorMax = new Vector2(0.5f, 0.5f);
     gridRoot.pivot = new Vector2(0.5f, 0.5f);
@@ -285,8 +335,8 @@ public class Words : MonoBehaviour, IMinigame
     if (!sizeDriven)
     {
       gridRoot.sizeDelta = new Vector2(
-        columns * effectiveCell.x + Mathf.Max(0, columns - 1) * effectiveSpacing.x,
-        rows * effectiveCell.y + Mathf.Max(0, rows - 1) * effectiveSpacing.y);
+          columns * effectiveCell.x + Mathf.Max(0, columns - 1) * effectiveSpacing.x,
+          rows * effectiveCell.y + Mathf.Max(0, rows - 1) * effectiveSpacing.y);
     }
 
 #if UNITY_EDITOR
@@ -305,11 +355,13 @@ public class Words : MonoBehaviour, IMinigame
 
     if (sizeMatches)
     {
+      // Клетки уже есть — просто обновляем шрифт, ничего не удаляя.
       for (int i = 0; i < columns; i++)
       {
         for (int j = 0; j < rows; j++)
         {
           TMP_Text field = textTable.GetField(i, j);
+          if (field == null) continue;
           if (cellFont != null) field.font = font;
           field.fontSize = fontSize;
         }
@@ -409,7 +461,13 @@ public class Words : MonoBehaviour, IMinigame
 
   private static void DestroyObject(GameObject target)
   {
-    if (Application.isPlaying) Destroy(target);
+    if (target == null) return;
+    if (Application.isPlaying)
+    {
+      // Destroy идёт до конца кадра, а GridLayoutGroup успевает разложить старые клетки рядом с новыми
+      target.SetActive(false);
+      Destroy(target);
+    }
 #if UNITY_EDITOR
     else UnityEditor.Undo.DestroyObjectImmediate(target);
 #else
@@ -418,9 +476,13 @@ public class Words : MonoBehaviour, IMinigame
   }
 
 #if UNITY_EDITOR
-  // Unity может откатить изменения префабного инстанса к префабным значениям.
+  /// <summary>
+  /// Помечает изменения как override у префаба и как dirty у сцены, иначе
+  /// Unity может откатить значения (например, Constraint Count) к префабным.
+  /// </summary>
   private void RecordEditorChange(UnityEngine.Object target)
   {
+    if (target == null) return;
     UnityEditor.EditorUtility.SetDirty(target);
     if (UnityEditor.PrefabUtility.IsPartOfPrefabInstance(target))
     {
@@ -441,7 +503,10 @@ public class Words : MonoBehaviour, IMinigame
     UnityEditor.EditorApplication.update -= EditorRebuildIfNeeded;
   }
 
-  // В OnValidate нельзя создавать и удалять объекты, поэтому пересборка идёт следующим тиком редактора.
+  /// <summary>
+  /// Сразу в OnValidate нельзя создавать и удалять объекты, поэтому пересборка
+  /// откладывается на один тик редактора.
+  /// </summary>
   private void QueueEditorRebuild()
   {
     UnityEditor.EditorApplication.update -= EditorRebuildIfNeeded;
@@ -454,6 +519,8 @@ public class Words : MonoBehaviour, IMinigame
 
     if (this == null) return;
     if (Application.isPlaying) return;
+    // у префаб-ассета нет своей сцены, а SetParent в него Unity запрещает
+    if (!gameObject.scene.IsValid()) return;
     if (!NeedsRebuild()) return;
 
     RebuildField();
@@ -461,18 +528,32 @@ public class Words : MonoBehaviour, IMinigame
   }
 #endif
 
+  #endregion
+
+  #region Подготовка поля
+
   private void EnsureStates()
   {
-    if (states == null || states.GetLength(0) != columns || states.GetLength(1) != rows) states = new CellState[columns, rows];
+    if (states == null || states.GetLength(0) != columns || states.GetLength(1) != rows)
+    {
+      states = new CellState[columns, rows];
+    }
   }
 
+  /// <summary>
+  /// Подписывает каждую клетку на обработчик клика. Если на клетке ещё нет
+  /// компонента WordCell, он добавляется на лету.
+  /// </summary>
   private void ConnectCells()
   {
+    if (textTable == null) return;
+
     for (int i = 0; i < columns; i++)
     {
       for (int j = 0; j < rows; j++)
       {
         TMP_Text field = textTable.GetField(i, j);
+        if (field == null) continue;
 
         WordCell cell = field.GetComponentInParent<WordCell>();
         if (cell == null)
@@ -490,7 +571,9 @@ public class Words : MonoBehaviour, IMinigame
 
   private void GenerateWords()
   {
+    // Основание системы счисления
     int baseNum = 16;
+    // Длина числа
     int length = 4;
 
     int maxNumber = (int)Math.Pow(baseNum, length) - 1;
@@ -540,9 +623,15 @@ public class Words : MonoBehaviour, IMinigame
     newWords = false;
   }
 
+  #endregion
+
+  #region Мышь
+
+  /// <summary>Вызывается компонентом WordCell при клике по клетке поля.</summary>
   public void OnCellClicked(int i, int j)
   {
     if (endGame) return;
+    if (!InBounds(i, j)) return;
 
     switch (states[i, j])
     {
@@ -557,20 +646,28 @@ public class Words : MonoBehaviour, IMinigame
         }
         else
         {
-          ResetFieldColors();
+          // Оба цвета уже стоят — начинаем выбор заново с этой клетки.
+          ClearSelection();
           SetState(i, j, CellState.First);
         }
         break;
 
       case CellState.First:
+        // Второй клик по синей клетке — она становится красной.
         ClearStates(CellState.Second);
         SetState(i, j, CellState.Second);
         break;
 
       case CellState.Second:
+        // Третий клик — клетка снова серая.
         SetState(i, j, CellState.Idle);
         break;
     }
+  }
+
+  private bool InBounds(int i, int j)
+  {
+    return i >= 0 && i < columns && j >= 0 && j < rows;
   }
 
   private bool HasState(CellState state)
@@ -593,11 +690,13 @@ public class Words : MonoBehaviour, IMinigame
 
   private void SetState(int i, int j, CellState state)
   {
+    if (!InBounds(i, j)) return;
+
     EnsureStates();
     states[i, j] = state;
     textTable.SetFieldColor(i, j, ColorOf(state));
 
-    checkButton.interactable = HasState(CellState.First) && HasState(CellState.Second);
+    if (checkButton != null) checkButton.interactable = HasState(CellState.First) && HasState(CellState.Second);
   }
 
   private Color ColorOf(CellState state)
@@ -622,6 +721,11 @@ public class Words : MonoBehaviour, IMinigame
     }
   }
 
+  public void ClearSelection()
+  {
+    ResetFieldColors();
+  }
+
   private void ResetFieldColors()
   {
     for (int i = 0; i < columns; i++)
@@ -633,6 +737,11 @@ public class Words : MonoBehaviour, IMinigame
     }
   }
 
+  #endregion
+
+  #region Проверка и таймер
+
+  /// <summary>Кнопка «Проверить».</summary>
   public void CheckAnswer()
   {
     if (endGame) return;
@@ -647,20 +756,24 @@ public class Words : MonoBehaviour, IMinigame
     if (firstOk && secondOk)
     {
       endGame = true;
-      checkButton.interactable = false;
+      if (checkButton != null) checkButton.interactable = false;
       WinStuffs.Invoke();
       Debug.Log("Win");
       Finished?.Invoke(MinigameResult.Win);
       return;
     }
 
+    // Неверно: штраф по времени и сброс выбора, раунд остаётся тем же.
     timer -= wrongPenalty;
     if (timer < 0f) timer = 0f;
     UpdateTimerText();
     FlashTimer();
-    ResetFieldColors();
+    ClearSelection();
 
-    if (timer <= 0f) LoseGame();
+    if (timer <= 0f)
+    {
+      LoseGame();
+    }
   }
 
   public void StartAgain()
@@ -696,11 +809,12 @@ public class Words : MonoBehaviour, IMinigame
 
   private void UpdateTimerText()
   {
-    TimerField.text = Mathf.CeilToInt(Mathf.Max(0f, timer)).ToString();
+    if (TimerField != null) TimerField.text = Mathf.CeilToInt(Mathf.Max(0f, timer)).ToString();
   }
 
   private void FlashTimer()
   {
+    if (TimerField == null) return;
     if (flashRoutine != null) StopCoroutine(flashRoutine);
     flashRoutine = StartCoroutine(FlashTimerRoutine());
   }
@@ -717,7 +831,7 @@ public class Words : MonoBehaviour, IMinigame
   {
     if (endGame) return;
     endGame = true;
-    checkButton.interactable = false;
+    if (checkButton != null) checkButton.interactable = false;
     if (timerRoutine != null)
     {
       StopCoroutine(timerRoutine);
@@ -745,4 +859,6 @@ public class Words : MonoBehaviour, IMinigame
       RandomizeWords();
     }
   }
+
+  #endregion
 }

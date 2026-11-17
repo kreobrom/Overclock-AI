@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b5157dd317425d4eb221f287763cfec, type: 3}
+  m_Name: SkillCheck
+  m_EditorClassIdentifier: Assembly-CSharp::SkillCheckConfig
+  id: skillcheck
+  displayName: "\u0421\u043A\u0438\u043B\u043B-\u0447\u0435\u043A"
+  description: "\u0421\u0442\u0440\u0435\u043B\u043A\u0430 \u043A\u0440\u0443\u0442\u0438\u0442\u0441\u044F
+    \u043F\u043E \u043A\u043E\u043B\u0435\u0441\u0443. \u0416\u043C\u0438, \u043F\u043E\u043A\u0430
+    \u043E\u043D\u0430 \u0432 \u0446\u0432\u0435\u0442\u043D\u043E\u0439 \u0437\u043E\u043D\u0435:
+    \u0442\u0451\u043C\u043D\u043E-\u0437\u0435\u043B\u0451\u043D\u0430\u044F \u2014
+    3 \u043E\u0447\u043A\u0430, \u0437\u0435\u043B\u0451\u043D\u0430\u044F \u2014
+    2, \u0436\u0451\u043B\u0442\u0430\u044F \u2014 1."
+  prefab: {fileID: 6007510070376913166, guid: 40c72d95e9300b74d88781021c430a37, type: 3}
+  order: 1
+  presets:
+  - id: easy
+    displayName: "\u041B\u0435\u0433\u043A\u043E"
+    checkTime: 3
+    checkCount: 12
+    targetPoints: 20
+    moneyReward: 80
+    experienceReward: 10
+  - id: normal
+    displayName: "\u0421\u0440\u0435\u0434\u043D\u0435"
+    checkTime: 2.2
+    checkCount: 20
+    targetPoints: 30
+    moneyReward: 140
+    experienceReward: 20
+  - id: hard
+    displayName: "\u0421\u043B\u043E\u0436\u043D\u043E"
+    checkTime: 1.6
+    checkCount: 24
+    targetPoints: 44
+    moneyReward: 220
+    experienceReward: 35

@@ -5,10 +5,4 @@ using UnityEngine;
 public class MinigameDatabase : ScriptableObject
 {
   public List<MinigameConfig> configs = new List<MinigameConfig>();
-
-  public MinigameConfig Get(int index)
-  {
-    if (index < 0 || index >= configs.Count) return null;
-    return configs[index];
-  }
 }
