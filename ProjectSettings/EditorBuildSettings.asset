@@ -14,5 +14,11 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/OverClock AI/Scenes/QueensScene.unity
     guid: 425ccc70ea67df74098278fa4d8cd117
+  - enabled: 1
+    path: Assets/OverClock AI/Scenes/ShikakuScene.unity
+    guid: 8f8c47038a324514e85a1c3af738dc3c
+  - enabled: 1
+    path: Assets/OverClock AI/Scenes/RecyclingScene.unity
+    guid: 63190b36ea3bc67499e63f6bb66ea178
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

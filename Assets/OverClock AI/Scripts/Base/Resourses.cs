@@ -39,4 +39,5 @@ public class Resourses : MonoBehaviour
     public TMPro.TextMeshPro debt; //Вид: "Долг: " + Debt + "$" + '/n'
                                    //     "Текущая плата: " + DayPayment + "$"
     public TMPro.TextMeshPro day; //Вид: "День " + day; 
+    public TMPro.TMP_Text xp; // Вид: "Очки опыта: " + XP;
 }

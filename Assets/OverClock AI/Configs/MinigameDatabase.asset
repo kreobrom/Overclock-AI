@@ -15,3 +15,6 @@ MonoBehaviour:
   configs:
   - {fileID: 11400000, guid: d04e48e6fb78dcf448b687d13a44f5a0, type: 2}
   - {fileID: 11400000, guid: 9bf32cd952fa733458b2bf55ce5fb017, type: 2}
+  - {fileID: 11400000, guid: 3e9b7c25a1f84d6b8c0e2d4a6f1b9c53, type: 2}
+  - {fileID: 11400000, guid: d21aae7c964d7364bbfca31a671e281c, type: 2}
+  - {fileID: 11400000, guid: 571896e2ca92e3349915af56977e912f, type: 2}

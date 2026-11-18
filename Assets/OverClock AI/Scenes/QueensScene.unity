@@ -988,6 +988,46 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 320559385168997224, guid: 901200e45260645439f71adb256c033d, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 1143244925347591054, guid: 901200e45260645439f71adb256c033d, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 1651534418599866708, guid: 901200e45260645439f71adb256c033d, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4290619550
+      objectReference: {fileID: 0}
+    - target: {fileID: 1651534418599866708, guid: 901200e45260645439f71adb256c033d, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 3262771751717719319, guid: 901200e45260645439f71adb256c033d, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4294637042
+      objectReference: {fileID: 0}
+    - target: {fileID: 3262771751717719319, guid: 901200e45260645439f71adb256c033d, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 4504960431562418018, guid: 901200e45260645439f71adb256c033d, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4293318236
+      objectReference: {fileID: 0}
+    - target: {fileID: 4504960431562418018, guid: 901200e45260645439f71adb256c033d, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 5682903459940970337, guid: 901200e45260645439f71adb256c033d, type: 3}
+      propertyPath: m_AdditionalShaderChannelsFlag
+      value: 25
+      objectReference: {fileID: 0}
+    - target: {fileID: 5997245109872568941, guid: 901200e45260645439f71adb256c033d, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
     - target: {fileID: 7416487520978815232, guid: 901200e45260645439f71adb256c033d, type: 3}
       propertyPath: m_Name
       value: Queens

@@ -28,6 +28,9 @@ MonoBehaviour:
     checkTime: 3
     checkCount: 12
     targetPoints: 20
+    threePointAngle: 30
+    twoPointAngle: 45
+    onePointAngle: 60
     moneyReward: 80
     experienceReward: 10
   - id: normal
@@ -35,6 +38,9 @@ MonoBehaviour:
     checkTime: 2.2
     checkCount: 20
     targetPoints: 30
+    threePointAngle: 30
+    twoPointAngle: 45
+    onePointAngle: 60
     moneyReward: 140
     experienceReward: 20
   - id: hard
@@ -42,5 +48,8 @@ MonoBehaviour:
     checkTime: 1.6
     checkCount: 24
     targetPoints: 44
+    threePointAngle: 30
+    twoPointAngle: 45
+    onePointAngle: 60
     moneyReward: 220
     experienceReward: 35

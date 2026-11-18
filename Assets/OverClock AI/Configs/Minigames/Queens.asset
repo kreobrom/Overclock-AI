@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c7b2f14d9e84a1bb3a6f0d2e7c4a918, type: 3}
+  m_Name: Queens
+  m_EditorClassIdentifier: Assembly-CSharp::QueensConfig
+  id: queens
+  displayName: "Королевы"
+  description: "Расставь метки так, чтобы в каждой строке, столбце и цветной области была ровно одна, а соседние метки не касались даже углами."
+  prefab: {fileID: 7416487520978815232, guid: 901200e45260645439f71adb256c033d, type: 3}
+  order: 2
+  presets:
+  - id: easy
+    displayName: "Легко"
+    boardSize: 6
+    hints: 4
+    moneyReward: 80
+    experienceReward: 10
+  - id: normal
+    displayName: "Средне"
+    boardSize: 7
+    hints: 3
+    moneyReward: 130
+    experienceReward: 18
+  - id: hard
+    displayName: "Сложно"
+    boardSize: 8
+    hints: 3
+    moneyReward: 190
+    experienceReward: 28
+  - id: extreme
+    displayName: "Экстрим"
+    boardSize: 9
+    hints: 2
+    moneyReward: 260
+    experienceReward: 42
+  - id: impossible
+    displayName: "Невозможно"
+    boardSize: 10
+    hints: 1
+    moneyReward: 340
+    experienceReward: 60

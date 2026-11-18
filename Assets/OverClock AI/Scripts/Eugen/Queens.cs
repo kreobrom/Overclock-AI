@@ -75,6 +75,16 @@ public class Queens : MonoBehaviour, IMinigame
     if (autoStart && !playing) StartRound();
   }
 
+  // конфиг задаёт один раунд: размер доски и запас подсказок
+  public void ApplyPreset(QueensDifficulty preset)
+  {
+    startSize = preset.boardSize;
+    maxSize = preset.boardSize;
+    hintsPerLevel = preset.hints;
+
+    StartRound();
+  }
+
   public void StartRound()
   {
     level = 1;
