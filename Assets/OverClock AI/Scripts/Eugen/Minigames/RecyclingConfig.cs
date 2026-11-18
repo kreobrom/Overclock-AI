@@ -16,7 +16,7 @@ public class RecyclingConfig : MinigameConfig
     {
       presetName = preset.displayName,
       field = preset.targetScore + " очков",
-      rules = Mathf.RoundToInt(preset.roundTime) + " секунд · ПКМ — продать",
+      rules = Mathf.RoundToInt(preset.roundTime) + " сек · падение " + Mathf.RoundToInt(preset.fallSpeed),
       moneyReward = preset.moneyReward,
       experienceReward = preset.experienceReward,
     };

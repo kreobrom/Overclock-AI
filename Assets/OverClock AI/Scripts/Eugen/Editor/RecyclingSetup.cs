@@ -19,7 +19,7 @@ public static class RecyclingSetup
   private const string SpriteFolder = "Assets/OverClock AI/Sprites/Recycling";
 
   // поднимай, когда меняешь сборщик: тогда сцена и префаб пересоберутся сами
-  private const int BuildVersion = 3;
+  private const int BuildVersion = 4;
   private const string BuildVersionKey = "Recycling.BuildVersion";
 
   private const float PlatformWidth = 280f;
@@ -313,17 +313,58 @@ public static class RecyclingSetup
     config.prefab = prefab;
     config.order = 4;
 
+    // сложности отличаются только целью по очкам и скоростью падения
     config.presets = new List<RecyclingDifficulty>
     {
       new RecyclingDifficulty
       {
-        id = "standard",
-        displayName = "Стандарт",
+        id = "easy",
+        displayName = "Легко",
+        roundTime = 60f,
+        targetScore = 50,
+        fallSpeed = 240f,
+        moneyReward = 80,
+        experienceReward = 10,
+      },
+      new RecyclingDifficulty
+      {
+        id = "normal",
+        displayName = "Средне",
         roundTime = 60f,
         targetScore = 80,
         fallSpeed = 300f,
-        moneyReward = 80,
-        experienceReward = 10,
+        moneyReward = 130,
+        experienceReward = 18,
+      },
+      new RecyclingDifficulty
+      {
+        id = "hard",
+        displayName = "Сложно",
+        roundTime = 60f,
+        targetScore = 110,
+        fallSpeed = 380f,
+        moneyReward = 190,
+        experienceReward = 28,
+      },
+      new RecyclingDifficulty
+      {
+        id = "extreme",
+        displayName = "Экстрим",
+        roundTime = 60f,
+        targetScore = 150,
+        fallSpeed = 460f,
+        moneyReward = 260,
+        experienceReward = 42,
+      },
+      new RecyclingDifficulty
+      {
+        id = "impossible",
+        displayName = "Невозможно",
+        roundTime = 60f,
+        targetScore = 200,
+        fallSpeed = 560f,
+        moneyReward = 340,
+        experienceReward = 60,
       },
     };
 

@@ -24,10 +24,38 @@ MonoBehaviour:
   prefab: {fileID: 2184595523772930640, guid: 2c97d76f7344eae46bf83cfff5b693dd, type: 3}
   order: 4
   presets:
-  - id: standard
-    displayName: "\u0421\u0442\u0430\u043D\u0434\u0430\u0440\u0442"
+  - id: easy
+    displayName: "\u041B\u0435\u0433\u043A\u043E"
+    roundTime: 60
+    targetScore: 50
+    fallSpeed: 240
+    moneyReward: 80
+    experienceReward: 10
+  - id: normal
+    displayName: "\u0421\u0440\u0435\u0434\u043D\u0435"
     roundTime: 60
     targetScore: 80
     fallSpeed: 300
-    moneyReward: 80
-    experienceReward: 10
+    moneyReward: 130
+    experienceReward: 18
+  - id: hard
+    displayName: "\u0421\u043B\u043E\u0436\u043D\u043E"
+    roundTime: 60
+    targetScore: 110
+    fallSpeed: 380
+    moneyReward: 190
+    experienceReward: 28
+  - id: extreme
+    displayName: "\u042D\u043A\u0441\u0442\u0440\u0438\u043C"
+    roundTime: 60
+    targetScore: 150
+    fallSpeed: 460
+    moneyReward: 260
+    experienceReward: 42
+  - id: impossible
+    displayName: "\u041D\u0435\u0432\u043E\u0437\u043C\u043E\u0436\u043D\u043E"
+    roundTime: 60
+    targetScore: 200
+    fallSpeed: 560
+    moneyReward: 340
+    experienceReward: 60
