@@ -1,0 +1,36 @@
+# Unity
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]serSettings/
+MemoryCaptures/
+
+# IDE
+.vs/
+.idea/
+*.csproj
+*.sln
+*.user
+*.suo
+.vsconfig
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Plastic SCM (не используется, проект на git)
+.plastic/
+plastic/
+ignore.conf
+
+# Восстановленные старые сцены
+_Recovery*
+
+# Сборки и бэкапы
+*.apk
+*.aab
+*.unitypackage
+*.bak

@@ -1,0 +1,119 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 06437e3345fd20a2b8fdd0e2df259b64, type: 3}
+  m_Name: SkillTree
+  m_EditorClassIdentifier:
+  nodes:
+  - id: LanguageModel
+    title: "Language Model (Transformer)"
+    hint: "\u041D\u0430\u0448\u0430 \u0431\u0430\u0437\u043E\u0432\u0430\u044F
+      \u043C\u043E\u0434\u0435\u043B\u044C"
+    cost: 0
+    color: {r: 0.33, g: 0.6, b: 0.95, a: 1}
+    pos: {x: -330, y: 70}
+    parents: []
+    unlockGames: []
+    extraDifficulties: 0
+  - id: Tokenezation
+    title: "Tokenization"
+    hint: ""
+    cost: 5
+    color: {r: 0.36, g: 0.86, b: 0.56, a: 1}
+    pos: {x: -180, y: 70}
+    parents:
+    - LanguageModel
+    unlockGames:
+    - {fileID: 11400000, guid: 571896e2ca92e3349915af56977e912f, type: 2}
+    extraDifficulties: 0
+  - id: InstructionTuning
+    title: "Instruction Tuning"
+    hint: ""
+    cost: 15
+    color: {r: 0.36, g: 0.86, b: 0.56, a: 1}
+    pos: {x: -40, y: 70}
+    parents:
+    - Tokenezation
+    unlockGames: []
+    extraDifficulties: 0
+  - id: VideoDiffusion
+    title: "Video Diffusion"
+    hint: ""
+    cost: 5
+    color: {r: 0.35, g: 0.75, b: 0.95, a: 1}
+    pos: {x: -180, y: -45}
+    parents:
+    - LanguageModel
+    unlockGames: []
+    extraDifficulties: 0
+  - id: FrameInterpolation
+    title: "Frame Interpolation"
+    hint: ""
+    cost: 15
+    color: {r: 0.35, g: 0.75, b: 0.95, a: 1}
+    pos: {x: -40, y: -45}
+    parents:
+    - VideoDiffusion
+    unlockGames: []
+    extraDifficulties: 0
+  - id: DiffusionModels
+    title: "Diffusion Models"
+    hint: ""
+    cost: 5
+    color: {r: 0.68, g: 0.5, b: 0.95, a: 1}
+    pos: {x: -180, y: -160}
+    parents:
+    - LanguageModel
+    unlockGames:
+    - {fileID: 11400000, guid: d21aae7c964d7364bbfca31a671e281c, type: 2}
+    extraDifficulties: 0
+  - id: CLIP
+    title: "CLIP"
+    hint: ""
+    cost: 15
+    color: {r: 0.68, g: 0.5, b: 0.95, a: 1}
+    pos: {x: -40, y: -160}
+    parents:
+    - DiffusionModels
+    unlockGames: []
+    extraDifficulties: 0
+  - id: SpeechRecognition
+    title: "Speech Recognition (ASR)"
+    hint: ""
+    cost: 5
+    color: {r: 0.95, g: 0.6, b: 0.25, a: 1}
+    pos: {x: -180, y: 185}
+    parents:
+    - LanguageModel
+    unlockGames: []
+    extraDifficulties: 0
+  - id: TextToSpeach
+    title: "Text-to-Speech (TTS)"
+    hint: ""
+    cost: 15
+    color: {r: 0.95, g: 0.6, b: 0.25, a: 1}
+    pos: {x: -40, y: 185}
+    parents:
+    - SpeechRecognition
+    unlockGames: []
+    extraDifficulties: 0
+  - id: VisionLanguageModel
+    title: "Vision-Language Model"
+    hint: "\u041D\u0443\u0436\u043D\u044B \u043E\u0431\u0430 \u0440\u043E\u0434\u0438\u0442\u0435\u043B\u044F:
+      CLIP \u0438 Instruction Tuning"
+    cost: 40
+    color: {r: 0.95, g: 0.8, b: 0.3, a: 1}
+    pos: {x: 280, y: -45}
+    parents:
+    - CLIP
+    - InstructionTuning
+    unlockGames: []
+    extraDifficulties: 1
