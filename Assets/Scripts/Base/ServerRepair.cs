@@ -10,17 +10,12 @@ public class ServerRepair : MonoBehaviour
 
     [Header("Починка")]
     public Queens queensPrefab;
-    public Sprite markSprite;
     public float markHeight = 2.2f;
 
     [Header("Сложность по уровням")]
     public int[] boardSize = { 6, 7, 8 };
-
-    [Header("Звук")]
-    public AudioSource sfx;
-    public AudioClip mistakeSound;
-    public AudioClip winSound;
-    public AudioClip loseSound;
+    public int[] hints = { 3, 2, 2 };
+    public float[] seconds = { 150f, 120f, 90f };
 
     private Resourses res;
     private RoomBase room;
@@ -28,10 +23,11 @@ public class ServerRepair : MonoBehaviour
     private Queens game;
     private TilesBase fixingTile;
 
-    // сервер -> номер очка действий, на котором он сломается сегодня
-    private readonly Dictionary<TilesBase, int> scheduled = new Dictionary<TilesBase, int>();
+    private Dictionary<TilesBase, int> scheduled = new Dictionary<TilesBase, int>();
     private int lastDay;
     private int lastPoints;
+
+
 
     private void Awake()
     {
@@ -52,7 +48,6 @@ public class ServerRepair : MonoBehaviour
         lastPoints = res.ActionPoints;
     }
 
-    // в начале нового дня каждый рабочий сервер бросает кубик на поломку
     private void OnNewDay()
     {
         scheduled.Clear();
@@ -81,17 +76,12 @@ public class ServerRepair : MonoBehaviour
         scheduled.Remove(tile);
         tile.IsBroken = true;
 
-        // сломанный сервер перестаёт давать пользователей
-        res.MaxUsers = Mathf.Max(0, res.MaxUsers - ServerUsers(tile.obj));
-        res.Users = Mathf.Min(res.Users, res.MaxUsers);
-
         GameObject mark = MakeMark(tile);
-        mark.name = "BreakMark";
+        mark.name = "Break";
         tile.breakMark = mark;
         Debug.Log("Сервер сломался: " + tile.gameObject.name);
     }
 
-    // знак делаем такой же, как у посылки на двери — клонируем её табличку с "!"
     private GameObject MakeMark(TilesBase tile)
     {
         GameObject dr = GameObject.Find("DR");
@@ -99,11 +89,9 @@ public class ServerRepair : MonoBehaviour
 
         if (door != null && door.galochka != null)
         {
-            GameObject sign = Instantiate(door.galochka);
-            sign.transform.position = MarkPoint(tile);
+            GameObject sign = Instantiate(door.galochka, MarkPoint(tile), door.galochka.transform.rotation);
             sign.SetActive(true);
 
-            // порядок текстов в табличке известен: "!", "Новая посылка!", имя посылки
             TMP_Text[] texts = sign.GetComponentsInChildren<TMP_Text>(true);
             if (texts.Length >= 3)
             {
@@ -113,22 +101,9 @@ public class ServerRepair : MonoBehaviour
 
             return sign;
         }
-
-        // запасной вариант, если таблички на двери нет — простой знак из markSprite
-        GameObject mark = new GameObject("BreakMark");
-        mark.transform.SetParent(tile.transform, false);
-        mark.transform.localScale = Vector3.one * 1.4f;
-        mark.transform.position = MarkPoint(tile);
-        mark.transform.LookAt(cam);
-
-        SpriteRenderer renderer = mark.AddComponent<SpriteRenderer>();
-        renderer.sprite = markSprite;
-        if (markSprite == null) Debug.LogError("ServerRepair: не назначен markSprite — знак поломки без картинки");
-
-        return mark;
+        return null;
     }
 
-    // знак ставим над верхней точкой модели сервера, иначе он прячется внутри меша
     private Vector3 MarkPoint(TilesBase tile)
     {
         GameObject serv = tile.obj == "S1" ? tile.serv1 : tile.obj == "S2" ? tile.serv2 : tile.serv3;
@@ -143,18 +118,13 @@ public class ServerRepair : MonoBehaviour
         return point;
     }
 
-    // клик по сломанному серверу
     public void StartFix(TilesBase tile)
     {
         int level = tile.obj[1] - '1';
         if (level < 0 || level >= boardSize.Length) level = 0;
 
-        // починка стоит 1 очко действий, как заказы
         if (!res.SpendActionPoints(1))
-        {
-            PlaySound(mistakeSound);
-            return;
-        }
+            return; 
 
         if (game == null)
         {
@@ -165,10 +135,8 @@ public class ServerRepair : MonoBehaviour
 
         fixingTile = tile;
         game.gameObject.SetActive(true);
-        game.StartRepair(boardSize[level]);
+        game.StartRepair(boardSize[level], hints[level], seconds[level]);
 
-        // ввод по миру блокируем только когда игра реально открылась,
-        // иначе ошибка выше оставит комнату замороженной
         room.blockInput = true;
     }
 
@@ -180,22 +148,14 @@ public class ServerRepair : MonoBehaviour
         if (result == MinigameResult.Win)
         {
             fixingTile.IsBroken = false;
-            res.MaxUsers += ServerUsers(fixingTile.obj); // починенный сервер снова даёт пользователей
             if (fixingTile.breakMark != null) Destroy(fixingTile.breakMark);
-            PlaySound(winSound);
         }
         else
         {
             DeleteServer(fixingTile);
-            PlaySound(loseSound);
         }
 
         fixingTile = null;
-    }
-
-    private void PlaySound(AudioClip clip)
-    {
-        if (sfx != null && clip != null) sfx.PlayOneShot(clip);
     }
 
     private void DeleteServer(TilesBase tile)
@@ -211,14 +171,5 @@ public class ServerRepair : MonoBehaviour
 
         if (tile.breakMark != null) Destroy(tile.breakMark);
         scheduled.Remove(tile);
-
-        Debug.Log("Сервер удалён: " + tile.gameObject.name);
-    }
-
-    // сколько пользователей даёт сервер уровня S1/S2/S3
-    public static int ServerUsers(string obj)
-    {
-        int level = obj != null && obj.Length > 1 && obj[0] == 'S' ? obj[1] - '1' : -1;
-        return level < 0 ? 0 : 200 + 100 * level;
     }
 }

@@ -8,6 +8,7 @@ public class SpawnBox : MonoBehaviour
     public int Cost;
     public int Value;
 
+    [Header("Имя объекта")]
     public string s;
     public Resourses room;
 
@@ -18,19 +19,13 @@ public class SpawnBox : MonoBehaviour
     public GameObject NotEnough;
     public GameObject IsUnDoor;
     public GameObject panel;
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+
     void Start()
     {
         cost.text = "Стоимость: " + Cost.ToString("N0", MoneyCulture) + " $";
-        value.text = "Вместимость: " + Value + " пользователей";
+        if (s[0]=='S') value.text = "Вместимость: " + Value + " пользователей";
+        else value.text = "Вместимость: " + Value + " серверов";
     }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
-
     public void Boxes()
     {
         if(room != null)

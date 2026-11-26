@@ -1,36 +1,25 @@
-# Unity
+# Unity generated
 [Ll]ibrary/
 [Tt]emp/
 [Oo]bj/
-[Bb]uild/
-[Bb]uilds/
 [Ll]ogs/
 [Uu]serSettings/
-MemoryCaptures/
+[Mm]emoryCaptures/
+[Bb]uild/
+[Bb]uilds/
 
 # IDE
 .vs/
+.vscode/
 .idea/
 *.csproj
 *.sln
-*.user
-*.suo
 .vsconfig
+
+# Plastic SCM / Unity Version Control
+.plastic/
+ignore.conf
 
 # OS
 .DS_Store
 Thumbs.db
-
-# Plastic SCM (не используется, проект на git)
-.plastic/
-plastic/
-ignore.conf
-
-# Восстановленные старые сцены
-_Recovery*
-
-# Сборки и бэкапы
-*.apk
-*.aab
-*.unitypackage
-*.bak

@@ -1,5 +1,6 @@
 using UnityEngine;
 using TMPro;
+using System.Collections.Generic;
 
 public class Resourses : MonoBehaviour
 {
@@ -9,8 +10,8 @@ public class Resourses : MonoBehaviour
     public string AIName;
 
     [Header("Пользователи")]
-    public int Users = 100;
-    public int MaxUsers = 100;
+    public int Users = 0;
+    public int MaxUsers = 0;
 
     [Header("Деньги и опыт")]
     public int Money = 0;
@@ -23,7 +24,10 @@ public class Resourses : MonoBehaviour
 
     [Header("Долг и дни")]
     public int Debt = 40000;
-    public int WeekPayment = 1;
+    [Tooltip("Сколько игровых дней длится неделя")]
+    public int DaysPerWeek = 7;
+    [Tooltip("Сколько списывать в конце каждой недели, по порядку; после конца списка списывается последняя сумма")]
+    public List<int> WeekPayments = new List<int>();
     public int Day = 1;
     public int Week = 1;
 
@@ -64,6 +68,46 @@ public class Resourses : MonoBehaviour
     {
         Day += 1;
         ActionPoints = Mathf.Max(0, MaxActionPoints);
+
+        // неделя кончилась — платёж по долгу и следующая неделя
+        if (Day > DaysPerWeek)
+        {
+            Day = 1;
+            PayWeek();
+            Week += 1;
+        }
+    }
+
+    // списание долга в конце недели; платёж берётся из WeekPayments по номеру недели
+    private void PayWeek()
+    {
+        if (Debt <= 0) return; // всё выплачено — дальше ничего не списываем
+
+        int payment = CurrentWeekPayment();
+
+        if (Money < payment)
+        {
+            if (Lose != null) Lose.SetActive(true);
+            return;
+        }
+
+        Money -= payment;
+        Debt -= payment;
+
+        // долг погашен — победа в конце недели
+        if (Debt <= 0 && Win != null) Win.SetActive(true);
+    }
+
+    // платёж текущей недели; после конца списка — последняя сумма
+    public int CurrentWeekPayment()
+    {
+        if (WeekPayments == null || WeekPayments.Count == 0) return 0;
+
+        int index = Week - 1;
+        if (index < 0) index = 0;
+        if (index >= WeekPayments.Count) index = WeekPayments.Count - 1;
+
+        return WeekPayments[index];
     }
 
     public TMPro.TMP_Text actionPoints;

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -27,6 +28,21 @@ public class SkillTreeUI : MonoBehaviour
   public AudioClip uiClick;
   public AudioClip mistake;
   public AudioClip correct;
+
+  [Header("Описание узла")]
+  [Tooltip("Окно описания узла по центру экрана: заранее выключенный инстанс префаба. Клик по узлу включает его и переписывает данные")]
+  public GameObject infoWindow;
+  [Tooltip("Название узла — имя объекта, по которому кликнули")]
+  public TMP_Text infoTitle;
+  [Tooltip("Цена узла в XP")]
+  public TMP_Text infoCost;
+  [Tooltip("Что даёт узел: игры и дополнительные сложности")]
+  public TMP_Text infoUnlocks;
+  [Tooltip("Кнопка покупки; обработчик вешает код, назначать в инспекторе не нужно")]
+  public Button infoBuy;
+
+  private string selectedNode;
+  private bool infoWired;
 
   private readonly Dictionary<string, bool> unlocked = new Dictionary<string, bool>();
   private readonly Dictionary<string, RectTransform> nodes = new Dictionary<string, RectTransform>();
@@ -71,7 +87,21 @@ public class SkillTreeUI : MonoBehaviour
       button.onClick.AddListener(delegate { OnNodeClicked(captured); });
     }
 
+    WireInfoButton();
     Refresh();
+  }
+
+  // кнопка покупки одна на все узлы — обработчик вешается один раз, узел берётся из selectedNode
+  private void WireInfoButton()
+  {
+    if (infoWired) return;
+    infoWired = true;
+
+    if (infoBuy != null)
+    {
+      infoBuy.onClick.RemoveAllListeners();
+      infoBuy.onClick.AddListener(delegate { BuySelected(selectedNode); });
+    }
   }
 
   private void Refresh()
@@ -94,25 +124,74 @@ public class SkillTreeUI : MonoBehaviour
   private void OnNodeClicked(string id)
   {
     PlaySound(uiClick);
-    TryUnlock(id);
+    ShowNodeInfo(id);
   }
 
-  public void TryUnlock(string id)
+  // окно описания узла: игрок читает про узел и выбирает купить или отказаться;
+  // при каждом открытии данные переписываются
+  public void ShowNodeInfo(string id)
   {
     SkillTreeConfig.NodeDef def = config.Find(id);
-    if (def == null || IsUnlocked(id)) return;
+    if (def == null) return;
+
+    selectedNode = id;
+
+    bool isUnlocked = IsUnlocked(id);
+    bool parentsDone = ParentsDone(id);
+    int cost = Mathf.Max(0, def.cost);
+
+    // название узла — имя объекта, по которому кликнули
+    if (infoTitle != null) infoTitle.text = id;
+
+    if (infoCost != null)
+    {
+      if (isUnlocked) infoCost.text = "Изучено";
+      else if (!parentsDone) infoCost.text = "Закрыто";
+      else infoCost.text = cost + " XP";
+    }
+
+    if (infoUnlocks != null) infoUnlocks.text = UnlocksText(def);
+
+    if (infoBuy != null)
+    {
+      bool canBuy = !isUnlocked && parentsDone && resourses != null && resourses.XP >= cost;
+      infoBuy.interactable = canBuy;
+    }
+
+    if (infoWindow != null) infoWindow.SetActive(true);
+  }
+
+  // кнопка «купить» в окне описания
+  private void BuySelected(string id)
+  {
+    PlaySound(uiClick);
+
+    if (TryUnlock(id)) CloseNodeInfo();
+  }
+
+  // закрытие окна: вызывается из инспектора кнопкой Close
+  public void CloseNodeInfo()
+  {
+    if (infoWindow != null) infoWindow.SetActive(false);
+  }
+
+  // покупает узел; false — узел недоступен или не хватает XP
+  public bool TryUnlock(string id)
+  {
+    SkillTreeConfig.NodeDef def = config.Find(id);
+    if (def == null || IsUnlocked(id)) return false;
 
     if (!ParentsDone(id))
     {
       PlaySound(mistake);
-      return;
+      return false;
     }
 
     int cost = Mathf.Max(0, def.cost);
     if (resourses == null || resourses.XP < cost)
     {
       PlaySound(mistake);
-      return;
+      return false;
     }
 
     resourses.XP -= cost;
@@ -127,6 +206,23 @@ public class SkillTreeUI : MonoBehaviour
 
     PlaySound(correct);
     Refresh();
+    return true;
+  }
+
+  // список того, что открывает узел
+  private static string UnlocksText(SkillTreeConfig.NodeDef def)
+  {
+    List<string> parts = new List<string>();
+
+    for (int i = 0; i < def.unlockGames.Count; i++)
+    {
+      MinigameConfig game = def.unlockGames[i];
+      if (game != null) parts.Add(game.displayName);
+    }
+
+    if (def.extraDifficulties > 0) parts.Add("+" + def.extraDifficulties + " сложностей всем играм");
+
+    return parts.Count > 0 ? string.Join("\n", parts) : "";
   }
 
   private void PlaySound(AudioClip clip)

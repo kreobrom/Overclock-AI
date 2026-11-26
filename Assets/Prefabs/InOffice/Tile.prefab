@@ -1130,9 +1130,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Generators
   gen1: {fileID: 3013064508805010525}
   SerSize1: 5
-  gen2: {fileID: 6525511224587664642}
+  gen2: {fileID: 5570247102878116416}
   SerSize2: 10
-  gen3: {fileID: 5570247102878116416}
+  gen3: {fileID: 6525511224587664642}
   SerSize3: 15
 --- !u!1 &2964496583235094230
 GameObject:
@@ -1528,8 +1528,8 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3485184183838754478}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0.0000000062535412}
+  m_LocalRotation: {x: 0.32517853, y: 0.04254217, z: 0.00044712538, w: 0.9446952}
+  m_LocalPosition: {x: 0, y: 0, z: -0.0009857218}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -1537,10 +1537,10 @@ RectTransform:
   - {fileID: 2772798981213489171}
   - {fileID: 4935334969407918932}
   m_Father: {fileID: 5864049037247137741}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 37.905, y: 5.868, z: 2.071}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 2.61}
+  m_AnchoredPosition: {x: 0.00260219, y: 2.6084223}
   m_SizeDelta: {x: 3, y: 3}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!223 &7597081195058252589
@@ -3275,6 +3275,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7968635201817275697}
+  - component: {fileID: 3781488962378179305}
   m_Layer: 0
   m_Name: Server3
   m_TagString: Untagged
@@ -3298,6 +3299,19 @@ Transform:
   - {fileID: 4676356624461645538}
   m_Father: {fileID: 431721738446511568}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3781488962378179305
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8258047071648048476}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 379337deb9fe51843a5e19abb4d7830b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Server
+  users: 400
 --- !u!1 &8283816621630982508
 GameObject:
   m_ObjectHideFlags: 0
@@ -3395,7 +3409,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u041D\u043E\u0432\u0430\u044F \u043F\u043E\u0441\u044B\u043B\u043A\u0430!"
+  m_text: "\u041F\u043E\u043A\u0443\u043F\u043A\u0430!"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 5ccbbc6b918a9bf48b47fb83d78b727e, type: 2}
   m_sharedMaterial: {fileID: 4681512232687275974, guid: 5ccbbc6b918a9bf48b47fb83d78b727e, type: 2}
@@ -3756,7 +3770,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u0411\u0443\u0440\u043C\u0430\u043B\u0434\u0430"
+  m_text: "\u0421\u0435\u0440\u0432\u0435\u0440 2 \u0443\u0440\u043E\u0432\u043D\u044F"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 5ccbbc6b918a9bf48b47fb83d78b727e, type: 2}
   m_sharedMaterial: {fileID: 4681512232687275974, guid: 5ccbbc6b918a9bf48b47fb83d78b727e, type: 2}
@@ -5456,7 +5470,7 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 2545e4108639f8a4d95281bd6988cc3b, type: 3}
   m_PlayOnAwake: 1
-  m_Volume: 0.5
+  m_Volume: 0.4
   m_Pitch: 1
   Loop: 0
   Mute: 0

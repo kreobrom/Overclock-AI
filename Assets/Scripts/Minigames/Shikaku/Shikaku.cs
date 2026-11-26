@@ -85,7 +85,6 @@ public class Shikaku : MonoBehaviour, IMinigame
 
   private void Start()
   {
-    // хост запускает игру через ApplyPreset до Start, повторно стартовать не нужно
     if (autoStart && !playing) StartRound();
   }
 
@@ -130,8 +129,6 @@ public class Shikaku : MonoBehaviour, IMinigame
     string size = columns + " × " + rows;
     infoField.text = string.IsNullOrEmpty(difficultyName) ? size : difficultyName + " · " + size;
   }
-
-  #region Сборка поля
 
   private void BuildBoard()
   {
@@ -293,10 +290,6 @@ public class Shikaku : MonoBehaviour, IMinigame
     rect.sizeDelta = new Vector2(width, height);
     rect.anchoredPosition = new Vector2(left + width * 0.5f, top - height * 0.5f);
   }
-
-  #endregion
-
-  #region Мышь
 
   public void PointerDown(Vector2 screen)
   {
@@ -470,10 +463,6 @@ public class Shikaku : MonoBehaviour, IMinigame
     if (preview != null) preview.enabled = false;
   }
 
-  #endregion
-
-  #region Правила
-
   private bool IsValid(RectInt area, out int clueIndex)
   {
     clueIndex = -1;
@@ -624,8 +613,6 @@ public class Shikaku : MonoBehaviour, IMinigame
     HidePreview();
     Finished?.Invoke(MinigameResult.Win);
   }
-
-  #endregion
 
   private void OnValidate()
   {

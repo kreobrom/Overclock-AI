@@ -29,11 +29,7 @@ public class Recycling : MonoBehaviour, IMinigame
   public Color comboTextColor;
   public float comboFontSize = 46f;
 
-  [Header("Попапы и вспышки")]
-  public Color catchPopupColor;
-  public Color catchFlashColor;
-  public Color burnPopupColor;
-  public Color burnFlashColor;
+  [Header("Платформа и максимальная высота")]
   public float platformWidth = 280f;
   public float platformHeight = 28f;
   public float platformY = 130f;
@@ -49,7 +45,6 @@ public class Recycling : MonoBehaviour, IMinigame
   public TMP_Text scoreField;
   public TMP_Text timeField;
   public TMP_Text stackField;
-  public RectTransform popupRoot;
 
   [Header("Звуки")]
   public AudioSource audioSource;
@@ -140,7 +135,6 @@ public class Recycling : MonoBehaviour, IMinigame
     Canvas.ForceUpdateCanvases();
     ClearFalling();
     ClearStack();
-    ClearPopups();
 
     if (flash != null) flash.color = new Color(flash.color.r, flash.color.g, flash.color.b, 0f);
     if (platform != null) platform.anchoredPosition = new Vector2(0f, platformY);
@@ -200,9 +194,7 @@ public class Recycling : MonoBehaviour, IMinigame
     ClearStack();
     UpdateLine();
 
-    ShowPopup("+" + points, catchPopupColor);
     PlaySound(sellSound);
-    StartFlash(catchFlashColor);
     UpdateHud();
 
     if (score >= targetScore) Win();
@@ -278,9 +270,7 @@ public class Recycling : MonoBehaviour, IMinigame
     ClearStack();
     UpdateLine();
 
-    ShowPopup("СГОРЕЛО", burnPopupColor);
     PlaySound(burnSound);
-    StartFlash(burnFlashColor);
     UpdateHud();
   }
 
@@ -431,18 +421,6 @@ public class Recycling : MonoBehaviour, IMinigame
     stackBlocks.Clear();
   }
 
-  private void ClearPopups()
-  {
-    if (popupRoot == null) return;
-
-    for (int i = popupRoot.childCount - 1; i >= 0; i--)
-    {
-      GameObject child = popupRoot.GetChild(i).gameObject;
-      child.SetActive(false);
-      Destroy(child);
-    }
-  }
-
   private void UpdateLine()
   {
     if (line == null) return;
@@ -503,32 +481,6 @@ public class Recycling : MonoBehaviour, IMinigame
     Finished?.Invoke(MinigameResult.Lose);
   }
 
-  private void ShowPopup(string text, Color color)
-  {
-    if (popupRoot == null) return;
-
-    GameObject go = new GameObject("Popup", typeof(RectTransform));
-    go.transform.SetParent(popupRoot, false);
-
-    RectTransform rect = (RectTransform)go.transform;
-    rect.anchorMin = new Vector2(1f, 0.5f);
-    rect.anchorMax = new Vector2(1f, 0.5f);
-    rect.pivot = new Vector2(1f, 0.5f);
-    rect.anchoredPosition = new Vector2(-90f, 60f);
-    rect.sizeDelta = new Vector2(460f, 90f);
-
-    TextMeshProUGUI label = go.AddComponent<TextMeshProUGUI>();
-    label.font = TMP_Settings.defaultFontAsset;
-    label.fontSize = 54f;
-    label.fontStyle = FontStyles.Bold;
-    label.alignment = TextAlignmentOptions.Right;
-    label.color = color;
-    label.text = text;
-    label.raycastTarget = false;
-
-    StartCoroutine(PopupRoutine(rect, label, color));
-  }
-
   private IEnumerator PopupRoutine(RectTransform rect, TMP_Text label, Color color)
   {
     Vector2 start = rect.anchoredPosition;
@@ -550,14 +502,6 @@ public class Recycling : MonoBehaviour, IMinigame
     }
 
     if (rect != null) Destroy(rect.gameObject);
-  }
-
-  private void StartFlash(Color color)
-  {
-    if (flash == null) return;
-
-    if (flashRoutine != null) StopCoroutine(flashRoutine);
-    flashRoutine = StartCoroutine(FlashRoutine(color));
   }
 
   private IEnumerator FlashRoutine(Color color)

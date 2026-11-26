@@ -23,7 +23,7 @@ public class RoomBase : MonoBehaviour
 
     private TilesBase doorTile = null;
     private TilesBase computerTile = null;
-    public TilesBase generatorTile = null;
+    private TilesBase generatorTile = null;
 
     private ServerRepair repair;
 
@@ -36,9 +36,16 @@ public class RoomBase : MonoBehaviour
 
     public void SetName()
     {
-        resources.AIName = AIname.text;
-        resources.aiName.text = AIname.text;
-        Debug.Log("Новое имя!" + AIname.text);
+        if (AIname != null)
+        {
+            resources.AIName = AIname.text;
+            resources.aiName.text = AIname.text;
+        }
+        else
+        {
+            resources.aiName.text = "Cool AI";
+            resources.AIName = "Cool AI";
+        }
     }
 
     void Start()
@@ -157,16 +164,10 @@ public class RoomBase : MonoBehaviour
 
                     GenMode = false;
 
-                    // obj остаётся "GN" — клетка всегда считается генератором,
-                    // выбранный уровень хранится только в namObj
                     tile.IsFree = false;
                     tile.OffAll();
 
                     tile.Hightlight();
-
-                    string oldName = tile.gameObject.name;
-                    string tail = oldName.Substring(2);
-                    //tile.gameObject.name = namObj + tail;
 
                     Generators gens = GameObject.Find("GN").GetComponent<Generators>();
 
@@ -213,10 +214,9 @@ public class RoomBase : MonoBehaviour
                     string tail = oldName.Substring(2);
                     tile.gameObject.name = namObj + tail;
 
-                    int serverUsers = ServerRepair.ServerUsers(namObj);
-                    if (namObj == "S1") { tile.serv1.SetActive(true); res.Server++; res.MaxUsers += serverUsers; }
-                    else if (namObj == "S2") { tile.serv2.SetActive(true); res.Server++; res.MaxUsers += serverUsers; }
-                    else if (namObj == "S3") { tile.serv3.SetActive(true); res.MaxUsers += serverUsers; }
+                    if (namObj == "S1") tile.serv1.SetActive(true);
+                    else if (namObj == "S2") tile.serv2.SetActive(true);
+                    else if (namObj == "S3") tile.serv3.SetActive(true);
 
 
                     ExitEdMod();
