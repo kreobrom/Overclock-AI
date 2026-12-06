@@ -6,6 +6,10 @@ public class Resourses : MonoBehaviour
 {
     // переменные меняются в инспекторе и в игре, но не сохраняются при перезаходе
 
+    [Header("Стартовые значения")]
+    [Tooltip("Если задан, при запуске сцены значения ниже берутся из конфига")]
+    public PlayerStatsConfig config;
+
     [Header("Данные по ИИ")]
     public string AIName;
 
@@ -35,25 +39,42 @@ public class Resourses : MonoBehaviour
     public int ActionPoints = 10;
     public int MaxActionPoints = 10;
 
-    [Header("ИИ")]
-    public bool IsText = false;
-    public bool IsPicture = false;
-    public bool IsVideo = false;
-
     [Header("Интерфейс")]
-    public TMPro.TMP_Text users; //  текст: users + ' / ' + MaxUsers
-    public TMPro.TMP_Text aiName; // текст: AiName
-    public TMPro.TMP_Text money; //текст: Money
-    public TMPro.TMP_Text servers; //текст: server/maxserver
-    public TMPro.TMP_Text debt; //текст: "Долг: " + Debt + "$" + '/n'
-                                   //     "Выплата: " + DayPayment + "$"
-    public TMPro.TMP_Text day; //текст: "День " + day;
+    public TMPro.TMP_Text users; 
+    public TMPro.TMP_Text aiName; 
+    public TMPro.TMP_Text money; 
+    public TMPro.TMP_Text servers; 
+    public TMPro.TMP_Text debt;             
+    public TMPro.TMP_Text day; 
     public TMPro.TMP_Text week;
+    public TMPro.TMP_Text actionPoints;
+    public TMPro.TMP_Text xp;
+    public TMPro.TMP_Text trainingBonus; //  текст: "Бонус сегодня: ×N" + '/n' + "Бонус завтра: ×N"
 
 
     [Header("Конец игры")]
     public GameObject Win;
     public GameObject Lose;
+
+    private void Awake()
+    {
+        ApplyConfig();
+    }
+
+    public void ApplyConfig()
+    {
+        if (config == null) return;
+
+        Users = config.users;
+        MaxUsers = config.maxUsers;
+        Money = config.money;
+        XP = config.xp;
+        Debt = config.debt;
+        DaysPerWeek = Mathf.Max(1, config.daysPerWeek);
+        WeekPayments = config.weekPayments != null ? new List<int>(config.weekPayments) : new List<int>();
+        ActionPoints = config.actionPoints;
+        MaxActionPoints = config.maxActionPoints;
+    }
 
     public bool SpendActionPoints(int amount)
     {
@@ -68,8 +89,6 @@ public class Resourses : MonoBehaviour
     {
         Day += 1;
         ActionPoints = Mathf.Max(0, MaxActionPoints);
-
-        // неделя кончилась — платёж по долгу и следующая неделя
         if (Day > DaysPerWeek)
         {
             Day = 1;
@@ -78,27 +97,20 @@ public class Resourses : MonoBehaviour
         }
     }
 
-    // списание долга в конце недели; платёж берётся из WeekPayments по номеру недели
     private void PayWeek()
     {
-        if (Debt <= 0) return; // всё выплачено — дальше ничего не списываем
-
+        if (Debt <= 0) return;
         int payment = CurrentWeekPayment();
-
         if (Money < payment)
         {
             if (Lose != null) Lose.SetActive(true);
             return;
         }
-
         Money -= payment;
         Debt -= payment;
-
-        // долг погашен — победа в конце недели
         if (Debt <= 0 && Win != null) Win.SetActive(true);
     }
 
-    // платёж текущей недели; после конца списка — последняя сумма
     public int CurrentWeekPayment()
     {
         if (WeekPayments == null || WeekPayments.Count == 0) return 0;
@@ -109,8 +121,4 @@ public class Resourses : MonoBehaviour
 
         return WeekPayments[index];
     }
-
-    public TMPro.TMP_Text actionPoints;
-
-    public TMPro.TMP_Text xp;
 }

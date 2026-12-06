@@ -22,8 +22,6 @@ MonoBehaviour:
     \u043F\u0435\u0440\u0432\u043E\u0435 \u2013 \u0441\u0438\u043D\u0438\u043C, \u0432\u0442\u043E\u0440\u043E\u0435
     \u2013 \u043A\u0440\u0430\u0441\u043D\u044B\u043C."
   prefab: {fileID: 262131138523323771, guid: c32212de8f49ab34da9972d32e5edf29, type: 3}
-  order: 0
-  users: 15
   presets:
   - id: easy
     displayName: "\u041B\u0415\u0413\u041A\u041E"
@@ -34,6 +32,7 @@ MonoBehaviour:
     refreshInterval: 1
     moneyReward: 80
     experienceReward: 10
+    usersReward: 10
   - id: normal
     displayName: "\u0421\u0420\u0415\u0414\u041D\u0415"
     columns: 6
@@ -43,6 +42,7 @@ MonoBehaviour:
     refreshInterval: 0.8
     moneyReward: 120
     experienceReward: 20
+    usersReward: 20
   - id: hard
     displayName: "\u0421\u041B\u041E\u0416\u041D\u041E"
     columns: 7
@@ -52,6 +52,7 @@ MonoBehaviour:
     refreshInterval: 0.6
     moneyReward: 180
     experienceReward: 30
+    usersReward: 30
   - id: extreme
     displayName: "\u042D\u041A\u0421\u0422\u0420\u0418\u041C"
     columns: 8
@@ -61,6 +62,7 @@ MonoBehaviour:
     refreshInterval: 0.6
     moneyReward: 240
     experienceReward: 45
+    usersReward: 40
   - id: impossible
     displayName: "\u0423\u0416\u0410\u0421"
     columns: 9
@@ -70,3 +72,4 @@ MonoBehaviour:
     refreshInterval: 0.6
     moneyReward: 320
     experienceReward: 60
+    usersReward: 50

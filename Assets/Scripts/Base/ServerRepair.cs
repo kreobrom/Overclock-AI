@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
-// поломки серверов и запуск мини-игры починки; висит на BaseRoom рядом с RoomBase
+// поломки серверов и запуск мини-игры починки
 public class ServerRepair : MonoBehaviour
 {
     [Header("Поломка")]
@@ -11,6 +11,11 @@ public class ServerRepair : MonoBehaviour
     [Header("Починка")]
     public Queens queensPrefab;
     public float markHeight = 2.2f;
+
+    [Header("Звуки")]
+    public AudioSource audioSource;
+    public AudioSource brokeSound;
+    public AudioClip repairSound;
 
     [Header("Сложность по уровням")]
     public int[] boardSize = { 6, 7, 8 };
@@ -79,7 +84,9 @@ public class ServerRepair : MonoBehaviour
         GameObject mark = MakeMark(tile);
         mark.name = "Break";
         tile.breakMark = mark;
-        Debug.Log("Сервер сломался: " + tile.gameObject.name);
+
+        brokeSound.loop = true;
+        brokeSound.Play();
     }
 
     private GameObject MakeMark(TilesBase tile)
@@ -140,6 +147,15 @@ public class ServerRepair : MonoBehaviour
         room.blockInput = true;
     }
 
+    private bool AnyBrokenServer()
+    {
+        foreach (TilesBase tile in room.allTiles)
+        {
+            if (tile != null && tile.IsBroken)
+                return true;
+        }
+        return false;
+    }
     private void OnFixFinished(MinigameResult result)
     {
         game.gameObject.SetActive(false);
@@ -156,6 +172,9 @@ public class ServerRepair : MonoBehaviour
         }
 
         fixingTile = null;
+
+        if (!AnyBrokenServer()) brokeSound.Stop();
+        PlaySound(repairSound);
     }
 
     private void DeleteServer(TilesBase tile)
@@ -164,6 +183,9 @@ public class ServerRepair : MonoBehaviour
         else if (tile.obj == "S2") tile.serv2.SetActive(false);
         else if (tile.obj == "S3") tile.serv3.SetActive(false);
 
+        // ёмкость упала — пользователи сверх неё не удерживаются
+        res.Users = Mathf.Min(res.Users, res.MaxUsers);
+
         tile.gameObject.name = "EM" + tile.gameObject.name.Substring(2);
         tile.obj = "EM";
         tile.IsFree = true;
@@ -171,5 +193,10 @@ public class ServerRepair : MonoBehaviour
 
         if (tile.breakMark != null) Destroy(tile.breakMark);
         scheduled.Remove(tile);
+    }
+
+    private void PlaySound(AudioClip clip)
+    {
+        if (audioSource != null && clip != null) audioSource.PlayOneShot(clip);
     }
 }

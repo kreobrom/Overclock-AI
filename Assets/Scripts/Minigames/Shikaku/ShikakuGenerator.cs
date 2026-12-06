@@ -2,8 +2,6 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Поле всегда собирается из прямоугольников, поэтому решение существует по построению.
-// Уникальность не гарантируем: для мини-игры достаточно любого валидного разбиения.
 public static class ShikakuGenerator
 {
   private const float CellsPerRegion = 3.4f;
@@ -41,7 +39,6 @@ public static class ShikakuGenerator
     return regions;
   }
 
-  // Крупные куски режем чаще, но иногда берём случайный — иначе поле получается слишком регулярным.
   private static int PickRegion(List<RectInt> regions, System.Random random)
   {
     int best = -1;
@@ -85,7 +82,6 @@ public static class ShikakuGenerator
 
     if (canVertical && canHorizontal)
     {
-      // длинную сторону делим чаще, чтобы не плодить вытянутые полоски
       float chance = rect.width >= rect.height ? 0.68f : 0.32f;
       vertical = random.NextDouble() < chance;
     }

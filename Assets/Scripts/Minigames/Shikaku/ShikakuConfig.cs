@@ -19,6 +19,7 @@ public class ShikakuConfig : MinigameConfig
       rules = "логика · без таймера",
       moneyReward = preset.moneyReward,
       experienceReward = preset.experienceReward,
+      usersReward = preset.usersReward,
     };
   }
 

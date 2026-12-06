@@ -19,6 +19,7 @@ public class WordsConfig : MinigameConfig
       rules = Mathf.RoundToInt(preset.roundTime) + " с   ·   штраф " + Mathf.RoundToInt(preset.wrongPenalty),
       moneyReward = preset.moneyReward,
       experienceReward = preset.experienceReward,
+      usersReward = preset.usersReward,
     };
   }
 

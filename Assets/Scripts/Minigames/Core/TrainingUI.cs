@@ -3,12 +3,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Окно тренировок одной игры: сложности показываются карточками, заранее расставленными
-// в сцене (ребёнок i контейнера cardsRoot = сложность i). Код ничего не создаёт —
-// Show() только переписывает данные карточек: название пресета, условия и множитель бонуса,
-// у закрытых сложностей включает оверлей Locked и глушит кнопку.
-// Оформление задаётся на TrainingCard.prefab: дети Title, Preset, Reward и оверлей Locked.
-// Победа даёт бонус к деньгам заказов на следующий день; значения — в bonusByPreset.
 public class TrainingUI : MonoBehaviour
 {
   public MinigameHost host;
@@ -37,13 +31,11 @@ public class TrainingUI : MonoBehaviour
     if (host != null) host.MinigameFinished -= OnFinished;
   }
 
-  // хост завершил игру — если окно ещё открыто, обновляем данные карточек
   private void OnFinished(MinigameResult result)
   {
     if (windowRoot != null && windowRoot.activeSelf) Show();
   }
 
-  // открывает окно игры и переписывает данные карточек
   public void Show()
   {
     if (host == null || config == null) return;
@@ -53,16 +45,24 @@ public class TrainingUI : MonoBehaviour
 
     if (!bound) Bind();
 
+    // в последний день недели тренировка не запускается
+    bool lastDay = IsLastDay();
+
     for (int preset = 0; preset < cards.Count; preset++)
     {
       bool open = host.IsPresetOpen(config, preset);
       float bonus = preset < bonusByPreset.Length ? bonusByPreset[preset] : 0f;
 
-      Refresh(cards[preset], preset, open, bonus);
+      Refresh(cards[preset], preset, open, lastDay, bonus);
     }
   }
 
-  // привязка к расставленным в сцене карточкам: ребёнок i контейнера = сложность i
+  private bool IsLastDay()
+  {
+    Resourses res = host != null ? host.resourses : null;
+    return res != null && res.Day >= res.DaysPerWeek;
+  }
+
   private void Bind()
   {
     bound = true;
@@ -78,7 +78,7 @@ public class TrainingUI : MonoBehaviour
       cards.Add(new CardView(cardsRoot.GetChild(i).gameObject));
   }
 
-  private void Refresh(CardView card, int preset, bool open, float bonus)
+  private void Refresh(CardView card, int preset, bool open, bool lastDay, float bonus)
   {
     MinigameCard data = config.GetCard(preset);
 
@@ -90,27 +90,22 @@ public class TrainingUI : MonoBehaviour
 
     card.button.onClick.RemoveAllListeners();
 
-    if (open)
-    {
-      card.button.interactable = true;
-      if (card.locked != null) card.locked.SetActive(false);
+    bool playable = open && !lastDay;
+    card.button.interactable = playable;
+    if (card.locked != null) card.locked.SetActive(!open);
 
-      MinigameChoice choice = new MinigameChoice(config, preset);
-      float captured = bonus;
-      card.button.onClick.AddListener(() =>
-      {
-        if (windowRoot != null) windowRoot.SetActive(false);
-        host.PlayTraining(choice, captured);
-      });
-    }
-    else
+    if (!playable) return;
+
+    MinigameChoice choice = new MinigameChoice(config, preset);
+    float captured = bonus;
+    card.button.onClick.AddListener(() =>
     {
-      card.button.interactable = false;
-      if (card.locked != null) card.locked.SetActive(true);
-    }
+      if (windowRoot != null) windowRoot.SetActive(false);
+      host.PlayTraining(choice, captured);
+    });
   }
 
-  // ссылки на части карточки; ищутся по именам детей один раз при привязке
+  // ссылки на части карточки (ищутся по именам дочерних объектов)
   private class CardView
   {
     public readonly GameObject root;

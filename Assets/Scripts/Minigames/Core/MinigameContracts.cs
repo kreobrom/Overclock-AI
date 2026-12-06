@@ -12,7 +12,6 @@ public interface IMinigame
   event Action<MinigameResult> Finished;
 }
 
-// карточку рисует игра по своим данным: у слов это поле и штраф, у скилл-чека чеки и время
 public struct MinigameCard
 {
   public string presetName;
@@ -20,6 +19,7 @@ public struct MinigameCard
   public string rules;
   public int moneyReward;
   public int experienceReward;
+  public int usersReward;
 }
 
 public struct MinigameChoice

@@ -4,12 +4,13 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Экран награды после мини-игры. Вид собирается в префабе RewardScreen,
-// код вносит только тексты, цифры и цвета. Хост вызывает Show, кнопка
-// «Забрать» через колбэк возвращает управление хосту.
+
 public class MinigameRewardScreen : MonoBehaviour
 {
-  [Header("Ссылки (префаб)")]
+    private static readonly System.Globalization.CultureInfo MoneyCulture =
+    System.Globalization.CultureInfo.GetCultureInfo("de-DE");
+
+   [Header("Ссылки (префаб)")]
   public GameObject windowRoot;
   public TMP_Text titleText;
   public TMP_Text moneyText;
@@ -100,7 +101,7 @@ public class MinigameRewardScreen : MonoBehaviour
 
       shownMoney = Mathf.RoundToInt(money * k);
       shownExperience = Mathf.RoundToInt(experience * k);
-      moneyText.text = "+" + shownMoney + " $";
+      moneyText.text = "+" + shownMoney.ToString("N0", MoneyCulture) + " $";
       xpText.text = "+" + shownExperience + " XP";
 
       // три звонка монет за время счётчика

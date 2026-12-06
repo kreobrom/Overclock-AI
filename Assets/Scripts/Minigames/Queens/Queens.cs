@@ -20,7 +20,10 @@ public class Queens : MonoBehaviour, IMinigame
   public int hintsPerLevel = 3;
 
   [Header("Интерфейс")]
+  [Tooltip("Заголовок окна; в починке показывает оставшееся время")]
   public TMP_Text levelField;
+  [Tooltip("Цвет заголовка, когда до конца починки меньше 10 секунд")]
+  public Color warningColor = new Color(0.95f, 0.3f, 0.3f);
   public TMP_Text marksField;
   public GameObject resultRoot;
   public TMP_Text resultField;
@@ -45,8 +48,6 @@ public class Queens : MonoBehaviour, IMinigame
     new Color(0.95f, 0.63f, 0.71f),
   };
 
-  //public static Color WrongColor = new Color(0.93f, 0.29f, 0.29f);
-
   private static Sprite chipSprite;
 
   private int[] regions;
@@ -69,6 +70,8 @@ public class Queens : MonoBehaviour, IMinigame
 
   private bool repairMode;
   private float repairTime;
+  private string headerText;
+  private Color headerColor = Color.white;
 
   private int pressCell = -1;
   private Vector2 lastScreen;
@@ -79,16 +82,18 @@ public class Queens : MonoBehaviour, IMinigame
     if (autoStart && !playing) StartRound();
   }
 
-  // конфиг задаёт один раунд: размер доски и запас подсказок
+  // конфиг задаёт размер доски и запас подсказок
   public void ApplyPreset(QueensDifficulty preset)
   {
+    // обычный заказ — без таймера
+    repairMode = false;
     startSize = preset.boardSize;
     maxSize = preset.boardSize;
 
     StartRound();
   }
 
-  // починка сервера: размер поля, подсказки и время на решение
+  // починка сервера: размер поля и время на решение
   public void StartRepair(int fieldSize, int hints, float seconds)
   {
     repairMode = true;
@@ -139,7 +144,6 @@ public class Queens : MonoBehaviour, IMinigame
 
     GenerateLevel(new System.Random(UnityEngine.Random.Range(1, int.MaxValue)));
     BuildBoard();
-    //RefreshConflicts();
     UpdateHud();
   }
 
@@ -162,7 +166,6 @@ public class Queens : MonoBehaviour, IMinigame
       MarkCell(pressCell);
     }
 
-    //MarkLine(lastScreen, screen);
     lastScreen = screen;
   }
 
@@ -175,20 +178,6 @@ public class Queens : MonoBehaviour, IMinigame
     pressCell = -1;
     dragging = false;
   }
-
-
-  //private void MarkLine(Vector2 from, Vector2 to)
-  //{
-  //  int steps = Mathf.CeilToInt(Vector2.Distance(from, to) / 8f);
-
-  //  for (int i = 1; i <= steps; i++)
-  //  {
-  //    Vector2 point = Vector2.Lerp(from, to, i / (float)steps);
-
-  //    int cell = CellAt(point);
-  //    if (cell >= 0) MarkCell(cell);
-  //  }
-  //}
 
   private void CycleCell(int index)
   {
@@ -216,7 +205,6 @@ public class Queens : MonoBehaviour, IMinigame
     if (clean) Finish();
   }
 
-  // свежие счётчики лежат в rowCrowns/colCrowns/regionCrowns после RefreshConflicts
   private bool IsCrownBad(int index)
   {
     return rowCrowns[index / size] > 1
@@ -232,7 +220,6 @@ public class Queens : MonoBehaviour, IMinigame
     markers[index].enabled = true;
 
     marked[index] = false;
-    //ApplyCross(index, 1);
     RefreshCell(index);
   }
 
@@ -257,28 +244,6 @@ public class Queens : MonoBehaviour, IMinigame
     crosses[index].enabled = !crowns[index] && (autoCross[index] > 0 || marked[index]);
     chips[index].enabled = crowns[index];
   }
-
-
-
-    //public void ResetBoard()
-    //{
-    //  if (!playing) return;
-
-    //  for (int i = 0; i < crowns.Length; i++)
-    //  {
-    //    crowns[i] = false;
-    //    marked[i] = false;
-    //    autoCross[i] = 0;
-    //    markers[i].enabled = false;
-    //    crosses[i].enabled = false;
-    //    chips[i].enabled = false;
-    //  }
-
-    //  crownsCount = 0;
-
-    //  UpdateHud();
-    //  RefreshConflicts();
-    //}
 
     private bool RefreshConflicts()
     {
@@ -352,13 +317,23 @@ public class Queens : MonoBehaviour, IMinigame
   {
     if (levelField != null)
     {
+      if (string.IsNullOrEmpty(headerText))
+      {
+        headerText = levelField.text;
+        headerColor = levelField.color;
+      }
+
       if (repairMode)
       {
-        //int seconds = Mathf.CeilToInt(repairTime);
-        //levelField.text = "Починка " + (seconds / 60) + ":" + (seconds % 60).ToString("00");
-        //levelField.color = repairTime < 10f ? WrongColor : Color.white;
+        int seconds = Mathf.Max(0, Mathf.CeilToInt(repairTime));
+        levelField.text = "Починка " + seconds / 60 + ":" + (seconds % 60).ToString("00");
+        levelField.color = repairTime < 10f ? warningColor : headerColor;
       }
-      //else levelField.text = "УРОВЕНЬ " + level;
+      else
+      {
+        levelField.text = headerText;
+        levelField.color = headerColor;
+      }
     }
     if (marksField != null) marksField.text = "МЕТКИ " + crownsCount + " / " + size;
   }
@@ -380,7 +355,6 @@ public class Queens : MonoBehaviour, IMinigame
     int row = Mathf.FloorToInt(y / step);
     if (col < 0 || col >= size || row < 0 || row >= size) return -1;
 
-    // курсор в зазоре между клетками — попадания нет
     if (x - col * step > cell || y - row * step > cell) return -1;
 
     return row * size + col;
@@ -482,7 +456,6 @@ public class Queens : MonoBehaviour, IMinigame
     chips[index] = chip;
   }
 
-  // белая подложка рисуется один раз и живёт между уровнями
   private static Sprite GetChipSprite()
   {
     if (chipSprite == null)

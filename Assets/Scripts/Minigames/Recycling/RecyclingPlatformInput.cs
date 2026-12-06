@@ -1,7 +1,6 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-// платформу тянем только левой кнопкой и только если курсор попал по ней
 [DisallowMultipleComponent]
 public class RecyclingPlatformInput : MonoBehaviour, IPointerDownHandler, IDragHandler, IPointerUpHandler
 {

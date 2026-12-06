@@ -3,10 +3,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Дерево навыков: узлы — заранее расставленные на сцене дети объекта Tree,
-// имена детей совпадают с id узлов в SkillTreeConfig. Стрелки между узлами расставлены на сцене вручную.
-// Состояния: закрыт (серый) -> доступен (все родители изучены, цветной) -> изучен (цветной).
-// Разблокировка тратит XP из Resourses и сообщает MinigameHost, что открыть.
 public class SkillTreeUI : MonoBehaviour
 {
   [Header("Данные")]
@@ -52,12 +48,10 @@ public class SkillTreeUI : MonoBehaviour
 
   private void OnEnable()
   {
-    // окно неактивно до первого открытия, поэтому привязываемся здесь, а не в Start
     if (!built && config != null) Bind();
     else Refresh();
   }
 
-  // Привязка к расставленным на сцене значкам: имя ребёнка = id узла из конфига
   public void Bind()
   {
     built = true;
@@ -74,7 +68,6 @@ public class SkillTreeUI : MonoBehaviour
         continue;
       }
 
-      // узел без родителей — корень, открыт сразу
       if (def.parents == null || def.parents.Length == 0) unlocked[def.id] = true;
 
       nodes[def.id] = child.GetComponent<RectTransform>();
@@ -91,7 +84,7 @@ public class SkillTreeUI : MonoBehaviour
     Refresh();
   }
 
-  // кнопка покупки одна на все узлы — обработчик вешается один раз, узел берётся из selectedNode
+  // кнопка покупки одна на все узлы
   private void WireInfoButton()
   {
     if (infoWired) return;
@@ -127,8 +120,7 @@ public class SkillTreeUI : MonoBehaviour
     ShowNodeInfo(id);
   }
 
-  // окно описания узла: игрок читает про узел и выбирает купить или отказаться;
-  // при каждом открытии данные переписываются
+  //карточка(описание) узла
   public void ShowNodeInfo(string id)
   {
     SkillTreeConfig.NodeDef def = config.Find(id);
@@ -140,7 +132,6 @@ public class SkillTreeUI : MonoBehaviour
     bool parentsDone = ParentsDone(id);
     int cost = Mathf.Max(0, def.cost);
 
-    // название узла — имя объекта, по которому кликнули
     if (infoTitle != null) infoTitle.text = id;
 
     if (infoCost != null)
@@ -161,7 +152,6 @@ public class SkillTreeUI : MonoBehaviour
     if (infoWindow != null) infoWindow.SetActive(true);
   }
 
-  // кнопка «купить» в окне описания
   private void BuySelected(string id)
   {
     PlaySound(uiClick);
@@ -169,13 +159,11 @@ public class SkillTreeUI : MonoBehaviour
     if (TryUnlock(id)) CloseNodeInfo();
   }
 
-  // закрытие окна: вызывается из инспектора кнопкой Close
   public void CloseNodeInfo()
   {
     if (infoWindow != null) infoWindow.SetActive(false);
   }
 
-  // покупает узел; false — узел недоступен или не хватает XP
   public bool TryUnlock(string id)
   {
     SkillTreeConfig.NodeDef def = config.Find(id);
@@ -197,7 +185,6 @@ public class SkillTreeUI : MonoBehaviour
     resourses.XP -= cost;
     unlocked[id] = true;
 
-    // сообщаем хосту, что открывает этот узел
     if (host != null)
     {
       for (int i = 0; i < def.unlockGames.Count; i++) host.OpenGame(def.unlockGames[i]);
@@ -209,7 +196,6 @@ public class SkillTreeUI : MonoBehaviour
     return true;
   }
 
-  // список того, что открывает узел
   private static string UnlocksText(SkillTreeConfig.NodeDef def)
   {
     List<string> parts = new List<string>();

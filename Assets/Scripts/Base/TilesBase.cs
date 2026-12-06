@@ -10,7 +10,6 @@ public class TilesBase : MonoBehaviour
 
     [Header("Занятость")]
     public bool IsFree = true;
-    //public bool EditMode = false;
 
     [Header("Объекты на тайле")]
     public GameObject comp;
@@ -38,12 +37,6 @@ public class TilesBase : MonoBehaviour
         Invoke("GiveName", 0.4f);
     }
 
-    // Update is called once per frame
-    void Update()
-    {
-
-    }
-
     void GiveName()
     {
         string nam = gameObject.name;
@@ -57,7 +50,6 @@ public class TilesBase : MonoBehaviour
 
     public void Hightlight()
     {
-        // имя тайла (obj) заполняется GiveName() с задержкой 0.4с — до этого подсвечивать нечего
         if (string.IsNullOrEmpty(obj)) return;
         
         string nam = gameObject.name;

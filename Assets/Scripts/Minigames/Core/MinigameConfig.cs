@@ -1,6 +1,5 @@
 using UnityEngine;
 
-// общая часть конфигов: каталог принимает любой наследник, а не только слова
 public abstract class MinigameConfig : ScriptableObject
 {
   public string id;
@@ -9,10 +8,6 @@ public abstract class MinigameConfig : ScriptableObject
   public string sectionName;
   [TextArea(2, 4)] public string description = "";
   public GameObject prefab;
-  public int order;
-
-  [Tooltip("Сколько пользователей приводит выполненный заказ")]
-  public int users;
 
   public abstract int PresetCount { get; }
 

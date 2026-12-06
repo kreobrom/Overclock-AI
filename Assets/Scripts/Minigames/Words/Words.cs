@@ -120,6 +120,10 @@ public class Words : MonoBehaviour, IMinigame
   public Button checkButton;
   [Tooltip("Текущее время раунда (заполняется само)")]
   public float timer = 30f;
+  [Tooltip("Заголовок окна; во время тренировки «Заказ!» заменяется на префикс тренировки")]
+  public TMP_Text header;
+  [Tooltip("Чем заменяется «Заказ!» в заголовке во время тренировки")]
+  public string trainingPrefix = "Тренировка";
 
   [Header("Цвета клеток")]
   public Color idleColor;
@@ -147,10 +151,13 @@ public class Words : MonoBehaviour, IMinigame
   private Coroutine shuffleRoutine;
   private Color timerBaseColor = Color.white;
   private int combo;
+  private string orderHeader;
 
   private void Awake()
   {
     timerBaseColor = TimerField.color;
+
+    if (header != null) orderHeader = header.text;
 
     Numbers = new List<string>();
     GenerateWords();
@@ -160,6 +167,8 @@ public class Words : MonoBehaviour, IMinigame
 
   public void ApplyPreset(DifficultyPreset preset)
   {
+    UpdateHeader();
+
     columns = preset.columns;
     rows = preset.rows;
     roundTime = preset.roundTime;
@@ -168,6 +177,19 @@ public class Words : MonoBehaviour, IMinigame
 
     RebuildField();
     StartRound();
+  }
+
+  private void UpdateHeader()
+  {
+    if (header == null) return;
+    if (string.IsNullOrEmpty(orderHeader)) orderHeader = header.text;
+
+    MinigameHost host = GetComponentInParent<MinigameHost>();
+    bool training = host != null && host.IsTraining;
+
+    header.text = training && orderHeader.Contains("Заказ!")
+      ? orderHeader.Replace("Заказ!", trainingPrefix)
+      : orderHeader;
   }
 
   public void RequestAbort()
@@ -329,20 +351,17 @@ public class Words : MonoBehaviour, IMinigame
         }
         else
         {
-          // Оба цвета уже стоят — начинаем выбор заново с этой клетки.
           ClearSelection();
           SetState(i, j, CellState.First);
         }
         break;
 
       case CellState.First:
-        // Второй клик по синей клетке — она становится красной.
         ClearStates(CellState.Second);
         SetState(i, j, CellState.Second);
         break;
 
       case CellState.Second:
-        // Третий клик — клетка снова серая.
         SetState(i, j, CellState.Idle);
         break;
     }
@@ -439,8 +458,6 @@ public class Words : MonoBehaviour, IMinigame
       return;
     }
 
-    // Неверно: штраф по времени и сброс выбора, раунд остаётся тем же.
-    // фидбек: одна клетка верная — комбо на ней, обе неверные — сброс
     if (firstOk) PlayCorrect();
     else if (secondOk) PlayCorrect();
     else PlayMistake();
@@ -457,7 +474,6 @@ public class Words : MonoBehaviour, IMinigame
     }
   }
 
-  // лестница комбо: 1 → 2 → 3 ступень, ошибка сбрасывает на первую
   private void PlayCorrect()
   {
     if (sfx == null) return;

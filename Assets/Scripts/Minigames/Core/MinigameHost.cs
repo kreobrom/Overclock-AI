@@ -34,7 +34,6 @@ public class MinigameHost : MonoBehaviour
 
   public event Action<MinigameResult> MinigameFinished;
 
-  // монеты и опыт для начисления; фреймворк сам экономику не знает
   public event Action<int, int> RewardsClaimed;
 
   private readonly Dictionary<MinigameConfig, IMinigame> instances = new Dictionary<MinigameConfig, IMinigame>();
@@ -48,23 +47,53 @@ public class MinigameHost : MonoBehaviour
   private int pendingMoney;
   private int pendingExperience;
 
-  // тренировка: бесплатных наград нет, победа копит бонус к деньгам заказов на следующий день
   private bool training;
   private float choiceBonus;
-  private float bonusSum;
-  private int bonusDay = -1;
 
-  // данные для окна тренировок
+  // бонус тренировок к деньгам заказов: каждая победа даёт прибавку на следующий день,
+  // и каждый бонус живёт ровно один день
+  private float currentBonus;    // действует сегодня
+  private float nextDayBonus;    // накоплен сегодня, вступит в силу завтра
+  private int bonusWeek = -1;
+  private int bonusDay = -1;     // игровой день, к которому приведены бонусы выше
+
   public IEnumerable<MinigameConfig> OpenGames
   {
     get
     {
-      if (!gated) return database.configs.Where(config => config != null).OrderBy(config => config.order);
-      return openGames.OrderBy(config => config.order);
+      if (!gated) return database.configs.Where(config => config != null);
+      return openGames;
     }
   }
 
   public bool IsTraining => training;
+
+  // бонус к деньгам заказов: действует сегодня / вступит в силу завтра
+  public float CurrentBonus
+  {
+    get { SyncBonusDay(); return currentBonus; }
+  }
+
+  public float NextDayBonus
+  {
+    get { SyncBonusDay(); return nextDayBonus; }
+  }
+
+  // при смене игрового дня «завтрашний» бонус становится сегодняшним, вчерашний сгорает
+  private void SyncBonusDay()
+  {
+    if (resourses == null) return;
+    if (bonusDay == resourses.Day && bonusWeek == resourses.Week) return;
+
+    if (bonusDay >= 0)
+    {
+      currentBonus = nextDayBonus;
+      nextDayBonus = 0f;
+    }
+
+    bonusDay = resourses.Day;
+    bonusWeek = resourses.Week;
+  }
 
   public bool IsPresetOpen(MinigameConfig config, int preset)
   {
@@ -83,7 +112,6 @@ public class MinigameHost : MonoBehaviour
     Debug.Log("[MinigameHost] gated: " + gated + " | игр открыто: " + openGames.Count + " | сложностей: " + initialDifficulties);
   }
 
-  // открывает мини-игру в окне задач (вызывается узлами дерева)
   public void OpenGame(MinigameConfig config)
   {
     if (config == null || openGames.Contains(config)) return;
@@ -92,7 +120,6 @@ public class MinigameHost : MonoBehaviour
     difficultyLevels[config] = Mathf.Min(initialDifficulties + bonusDifficulties, config.PresetCount);
   }
 
-  // добавляет сложностей всем уже открытым играм (вызывается узлами дерева)
   public void AddDifficulties(int count)
   {
     if (count <= 0 || !gated) return;
@@ -114,11 +141,9 @@ public class MinigameHost : MonoBehaviour
     {
         CloseCurrentGame();
 
-        // Вызываем окно, передавая ему данные, собранные из базы
         selectionUI.Show(BuildPayload(), OnChoicePicked);
     }
 
-    // Собираем данные для UI, переводя их в формат сервера
     private SelectionPayload BuildPayload()
     {
         SelectionPayload payload = new SelectionPayload();
@@ -127,37 +152,35 @@ public class MinigameHost : MonoBehaviour
 
         List<MinigameChoice> choices = BuildChoices();
 
-        // Запоминаем, какой выбор скрывается за какой карточкой
-        // Так как ID в SelectionCardData — это строка, используем индекс
         currentChoicesMap.Clear();
 
         for (int i = 0; i < choices.Count; i++)
         {
             MinigameChoice choice = choices[i];
             MinigameCard cardData = choice.config.GetCard(choice.presetIndex);
+            CalcReward(choice, out int money, out int experience);
 
             SelectionCardData data = new SelectionCardData();
-            data.id = i.ToString(); // Сохраняем индекс выбора
+            data.id = i.ToString();
             data.title = choice.config.displayName;
             data.presetName = cardData.presetName;
             data.field = cardData.field;
             data.rules = cardData.rules;
-            data.reward = "+" + cardData.moneyReward + " монет · +" + cardData.experienceReward + " XP";
+            // та же формула, что и при выплате
+            data.reward = "+" + money + " монет · +" + experience + " XP · +" + cardData.usersReward + " польз.";
             data.hint = "НАЧАТЬ";
 
             data.description = choice.config.description;
 
             payload.cards.Add(data);
-            currentChoicesMap[data.id] = choice; // Запоминаем связь
+            currentChoicesMap[data.id] = choice;
         }
 
         return payload;
     }
 
-    // Словарь для связи ID карточки и реального выбора игры
     private Dictionary<string, MinigameChoice> currentChoicesMap = new Dictionary<string, MinigameChoice>();
 
-    // Вызывается, когда игрок кликнул по карточке
     private void OnChoicePicked(SelectionCardData data)
     {
         if (currentChoicesMap.TryGetValue(data.id, out MinigameChoice choice))
@@ -167,7 +190,6 @@ public class MinigameHost : MonoBehaviour
         }
     }
 
-    // пул сложностей всех игр каталога, из него случайно добираем карточки
     public List<MinigameChoice> BuildChoices()
   {
     List<MinigameChoice> pool = CollectChoices();
@@ -186,8 +208,7 @@ public class MinigameHost : MonoBehaviour
 
   public void Play(MinigameChoice choice)
   {
-    // старт мини-игры стоит 1 очко действий
-    if (resourses != null && !resourses.SpendActionPoints(1))
+    if (!HasActionPoint())
     {
       PlaySound(mistake);
       return;
@@ -205,10 +226,10 @@ public class MinigameHost : MonoBehaviour
     selectionUI.Hide();
   }
 
-  // тренировка: 1 очко действий при входе, экрана награды нет — бонус учитывается в ShowReward
+  // тренировка
   public void PlayTraining(MinigameChoice choice, float bonus)
   {
-    if (resourses == null || !resourses.SpendActionPoints(1))
+    if (resourses == null || resourses.ActionPoints < 1)
     {
       PlaySound(mistake);
       return;
@@ -235,7 +256,6 @@ public class MinigameHost : MonoBehaviour
     currentGame = null;
   }
 
-  // пул сложностей открытых игр; в режиме ограничений чужие игры и лишние сложности не попадают
   private List<MinigameChoice> CollectChoices()
   {
     List<MinigameChoice> pool = new List<MinigameChoice>();
@@ -301,8 +321,9 @@ public class MinigameHost : MonoBehaviour
     {
       if (result == MinigameResult.Win)
       {
-        bonusSum += choiceBonus;
-        if (resourses != null) bonusDay = resourses.Day + 1;
+        // прибавка идёт только в «завтра»: сегодняшняя тренировка не трогает действующий бонус
+        SyncBonusDay();
+        nextDayBonus += choiceBonus;
         PlaySound(win);
       }
       else if (result == MinigameResult.Lose)
@@ -312,10 +333,15 @@ public class MinigameHost : MonoBehaviour
 
       MinigameFinished?.Invoke(result);
       training = false;
+      SpendActionPoint();
       return;
     }
 
     MinigameFinished?.Invoke(result);
+
+    // награда — до списания очка
+        CalcPendingReward(result);
+    SpendActionPoint();
 
     if (result == MinigameResult.Aborted)
     {
@@ -349,37 +375,58 @@ public class MinigameHost : MonoBehaviour
       }
     }
 
-    pendingMoney = 0;
-    pendingExperience = 0;
-
-    if (result == MinigameResult.Win && currentChoice.config != null)
-    {
-      MinigameCard card = currentChoice.config.GetCard(currentChoice.presetIndex);
-
-      // заказ сначала приводит пользователей (в пределах мощности серверов),
-      // и награда растёт от нового значения
-      int users = 0;
-      if (resourses != null && currentChoice.config.users > 0)
-      {
-        resourses.Users = Mathf.Min(resourses.Users + currentChoice.config.users, resourses.MaxUsers);
-        users = resourses.Users;
-      }
-
-      // множитель пользователей: MuMoney = (U/100)^0.7, MuXp = (U/100)^0.5
-      float muMoney = Mathf.Pow(users / 100f, 0.7f);
-      float muXp = Mathf.Pow(users / 100f, 0.5f);
-
-      // бонус тренировок действует весь следующий игровой день
-      float trainingBonus = resourses != null && resourses.Day == bonusDay ? bonusSum : 0f;
-
-      pendingMoney = Mathf.RoundToInt(card.moneyReward * muMoney * (1f + trainingBonus));
-      pendingExperience = Mathf.RoundToInt(card.experienceReward * muXp);
-    }
-
     if (result == MinigameResult.Win) PlaySound(win);
     else PlaySound(lose);
 
     rewardScreen.Show(result, pendingMoney, pendingExperience, OnRewardClaimed);
+  }
+
+  private void CalcPendingReward(MinigameResult result)
+  {
+    pendingMoney = 0;
+    pendingExperience = 0;
+
+    if (result != MinigameResult.Win || currentChoice.config == null) return;
+
+    MinigameCard card = currentChoice.config.GetCard(currentChoice.presetIndex);
+
+    int users = PredictUsersAfter(card);
+    if (resourses != null && card.usersReward > 0) resourses.Users = users;
+
+    CalcReward(card, users, out pendingMoney, out pendingExperience);
+  }
+
+  public int PredictUsersAfter(MinigameCard card)
+  {
+    if (resourses == null || card.usersReward <= 0) return 0;
+
+    return Mathf.Min(resourses.Users + card.usersReward, resourses.MaxUsers);
+  }
+
+  public void CalcReward(MinigameChoice choice, out int money, out int experience)
+  {
+    MinigameCard card = choice.config.GetCard(choice.presetIndex);
+    CalcReward(card, PredictUsersAfter(card), out money, out experience);
+  }
+
+  private void CalcReward(MinigameCard card, int users, out int money, out int experience)
+  {
+    float muMoney = Mathf.Pow(users / 100f, 0.7f); //Формула монет
+    float muXp = Mathf.Pow(users / 100f, 0.5f); //Формула опыта
+    float trainingBonus = CurrentBonus;
+
+    money = Mathf.RoundToInt(card.moneyReward * muMoney * (1f + trainingBonus));
+    experience = Mathf.RoundToInt(card.experienceReward * muXp);
+  }
+
+  private bool HasActionPoint()
+  {
+    return resourses == null || resourses.ActionPoints >= 1;
+  }
+
+  private void SpendActionPoint()
+  {
+    if (resourses != null) resourses.SpendActionPoints(1);
   }
 
   private void PlaySound(AudioClip clip)

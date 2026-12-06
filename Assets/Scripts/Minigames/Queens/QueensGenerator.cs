@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
 
-// Уровень не должен требовать угадывания: перебираем раскладки областей и берём только те,
-// которые солвер (одиночки, указания, подсчёт полос) проходит от пустого поля до конца.
 public static class QueensGenerator
 {
   private const int Attempts = 3000;
@@ -57,7 +55,6 @@ public static class QueensGenerator
     return size <= 8 ? 2 : 3;
   }
 
-  // разброс размеров областей: крошечные дают первые вынужденные ходы, крупные держат остальные
   private static double TinyShare(int size)
   {
     if (size <= 6) return 0.45;
@@ -94,7 +91,6 @@ public static class QueensGenerator
     return sizes;
   }
 
-  // расстановка без касаний: столбцы соседних строк отличаются минимум на два
   private static int[] FindSolution(int size, Random random)
   {
     int[] columns = new int[size];
@@ -133,7 +129,6 @@ public static class QueensGenerator
     return false;
   }
 
-  // области растут от клеток решения, поэтому каждая содержит ровно одну верную клетку
   private static int[] GrowRegions(int size, Random random, int[] solution, int[] target)
   {
     int[] regions = new int[size * size];
@@ -206,7 +201,6 @@ public static class QueensGenerator
     return count;
   }
 
-  // всё, что человек делает глазами: одиночка в линии/области, указание и подсчёт полос
   private sealed class Solver
   {
     private readonly int size;
@@ -304,7 +298,6 @@ public static class QueensGenerator
       }
     }
 
-    // все открытые клетки области лежат в одном ряду/столбце
     private bool PointRegion(int region)
     {
       int minRow = size;
@@ -354,7 +347,6 @@ public static class QueensGenerator
       return changed;
     }
 
-    // все открытые клетки линии лежат в одной области
     private bool PointLine(int line, bool isRow)
     {
       int region = -1;
@@ -405,7 +397,6 @@ public static class QueensGenerator
       return false;
     }
 
-    // k линий, в которых встречается ровно k областей: короны этих областей стоят только в этих линиях
     private bool ApplyCount(int[] lines, bool isRow)
     {
       bool[] inSet = new bool[size];
@@ -417,7 +408,6 @@ public static class QueensGenerator
         bool any = false;
 
         for (int j = 0; j < size; j++) if (open[isRow ? lines[i] * size + j : j * size + lines[i]]) any = true;
-        // линия уже с короной — подсчёт по открытым клеткам был бы неверным
         if (!any) return false;
 
         inSet[lines[i]] = true;

@@ -2,8 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Данные дерева навыков: узлы с позициями, ценой в XP и родителями.
-// Ассет Overclock/Дерево навыков, назначается в SkillTreeUI через инспектор.
+// Данные дерева навыков (узлы с ценой в XP и родителями)
 [CreateAssetMenu(fileName = "SkillTree", menuName = "Overclock/Дерево навыков")]
 public class SkillTreeConfig : ScriptableObject
 {
@@ -14,8 +13,6 @@ public class SkillTreeConfig : ScriptableObject
     public string title;
     [TextArea(1, 3)] public string hint;
     public int cost;
-    public Color color;
-    public Vector2 pos;
     public string[] parents = Array.Empty<string>();
 
     [Header("Что открывает узел")]

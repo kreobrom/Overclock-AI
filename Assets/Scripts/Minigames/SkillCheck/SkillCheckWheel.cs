@@ -5,10 +5,8 @@ public class SkillCheckWheel : MaskableGraphic
 {
   private static readonly int[] Points = { 0, 1, 2, 3, 2, 1, 0 };
 
-  // цвета зон: белая, жёлтая, зелёная, тёмно-зелёная и обратно; настраиваются в инспекторе
   public Color[] zoneColors;
 
-  // ширина зон по часовой стрелке от верхней точки, в сумме 360
   private float[] spans = { 60f, 60f, 45f, 30f, 45f, 60f, 60f };
 
   public float offset;
@@ -22,7 +20,6 @@ public class SkillCheckWheel : MaskableGraphic
     float colored = threePointAngle + (twoPointAngle + onePointAngle) * 2f;
     if (colored > 360f)
     {
-      // вплотную к целому кругу: сжимаем пропорционально, иначе сектора налезут друг на друга
       float scale = 360f / colored;
       threePointAngle *= scale;
       twoPointAngle *= scale;

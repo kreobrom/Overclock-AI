@@ -61,14 +61,16 @@ MonoBehaviour:
   TimerField: {fileID: 5609804761507293511}
   checkButton: {fileID: 787931058184168930}
   timer: 30
+  header: {fileID: 245626991449369324}
+  trainingPrefix: "\u0422\u0440\u0435\u043D\u0438\u0440\u043E\u0432\u043A\u0430"
   idleColor: {r: 1, g: 1, b: 1, a: 1}
   firstColor: {r: 0.25, g: 0.6, b: 1, a: 1}
   secondColor: {r: 1, g: 0.35, b: 0.35, a: 1}
   sfx: {fileID: 845608567861605365}
-  correct1: {fileID: 8300000, guid: 0afc8a9b1a96b74de0f860582df61300, type: 3}
-  correct2: {fileID: 8300000, guid: 7cd38491025beeb6e33201e5186975e4, type: 3}
-  correct3: {fileID: 8300000, guid: 3bd0973798ac0d5cb755502c8eb9d711, type: 3}
-  mistake: {fileID: 8300000, guid: f01892caacc84bdcd6d4f83467d3beb0, type: 3}
+  correct1: {fileID: 8300000, guid: 7b66aff4ce4bcf540b78e154eaeadc63, type: 3}
+  correct2: {fileID: 8300000, guid: 7b66aff4ce4bcf540b78e154eaeadc63, type: 3}
+  correct3: {fileID: 8300000, guid: 7b66aff4ce4bcf540b78e154eaeadc63, type: 3}
+  mistake: {fileID: 8300000, guid: ddb780926eb3fb34f903a3a33c904e9a, type: 3}
   endGame: 0
   newWords: 0
   textTable:
@@ -90,7 +92,7 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 1
-  m_Volume: 1
+  m_Volume: 0.4
   m_Pitch: 1
   Loop: 0
   Mute: 0

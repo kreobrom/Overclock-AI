@@ -66,7 +66,7 @@ public class MinigameSelectionUI : MonoBehaviour
         if (cardPrefab == null) return;
 
         for (int i = 0; i < cards.Count; i++)
-            CreateCard(cards[i], i); // Передаем индекс
+            CreateCard(cards[i], i); 
     }
 
     private void CreateCard(SelectionCardData data, int index)
@@ -74,14 +74,11 @@ public class MinigameSelectionUI : MonoBehaviour
         GameObject card = Instantiate(cardPrefab, cardsRoot, false);
         card.SetActive(true);
 
-        // --- РУЧНОЕ ПОЗИЦИОНИРОВАНИЕ ---
         RectTransform rect = card.GetComponent<RectTransform>();
         if (rect != null)
         {
-            // Сдвигаем вниз: 0, -150, -300 и т.д.
             rect.anchoredPosition = new Vector2(0, -index * spacingY);
         }
-        // --------------------------------
 
         Button button = card.GetComponent<Button>();
         if (button == null) button = card.GetComponentInChildren<Button>();

@@ -20,6 +20,10 @@ public class SkillCheck : MonoBehaviour, IMinigame
   public Image tapZone;
   public GameObject resultRoot;
   public TMP_Text resultField;
+  [Tooltip("Заголовок окна; во время тренировки «Заказ!» заменяется на префикс тренировки")]
+  public TMP_Text header;
+  [Tooltip("Чем заменяется «Заказ!» в заголовке во время тренировки")]
+  public string trainingPrefix = "Тренировка";
 
   [Header("Звуки")]
   [Tooltip("Источник на этом префабе, 2D")]
@@ -51,6 +55,7 @@ public class SkillCheck : MonoBehaviour, IMinigame
   private float direction;
   private bool playing;
   private bool waiting;
+  private string orderHeader;
 
   private void OnValidate()
   {
@@ -61,12 +66,13 @@ public class SkillCheck : MonoBehaviour, IMinigame
 
   private void Start()
   {
-    // хост запускает игру через ApplyPreset до Start, повторно стартовать не нужно
     if (autoStart && !playing) StartRound();
   }
 
   public void ApplyPreset(SkillCheckDifficulty preset)
   {
+    UpdateHeader();
+
     checkTime = preset.checkTime;
     checkCount = preset.checkCount;
     targetPoints = preset.targetPoints;
@@ -76,6 +82,19 @@ public class SkillCheck : MonoBehaviour, IMinigame
 
     ApplyZones();
     StartRound();
+  }
+
+  private void UpdateHeader()
+  {
+    if (header == null) return;
+    if (string.IsNullOrEmpty(orderHeader)) orderHeader = header.text;
+
+    MinigameHost host = GetComponentInParent<MinigameHost>();
+    bool training = host != null && host.IsTraining;
+
+    header.text = training && orderHeader.Contains("Заказ!")
+      ? orderHeader.Replace("Заказ!", trainingPrefix)
+      : orderHeader;
   }
 
   public void StartRound()
@@ -112,7 +131,6 @@ public class SkillCheck : MonoBehaviour, IMinigame
     UpdateScore();
     waiting = true;
 
-    // попал в зону — комбо, мимо — сброс
     if (points > 0) PlayCorrect();
     else PlayMistake();
 
@@ -168,7 +186,6 @@ public class SkillCheck : MonoBehaviour, IMinigame
     wheel.SetZones(threePointAngle, twoPointAngle, onePointAngle);
   }
 
-  // лестница комбо: 1 → 2 → 3 ступень, промах сбрасывает на первую
   private void PlayCorrect()
   {
     if (sfx == null) return;

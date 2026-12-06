@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 public class SpawnBox : MonoBehaviour
 {
@@ -20,6 +21,26 @@ public class SpawnBox : MonoBehaviour
     public GameObject IsUnDoor;
     public GameObject panel;
 
+    private Button button;
+
+    private void OnEnable()
+    {
+        RefreshAvailability();
+    }
+
+    private void Update()
+    {
+        RefreshAvailability();
+    }
+
+    public void RefreshAvailability()
+    {
+        if (button == null) button = GetComponent<Button>();
+        if (button == null || room == null || string.IsNullOrEmpty(s) || s[0] != 'S') return;
+
+        button.interactable = room.Server < room.MaxServers;
+    }
+
     void Start()
     {
         cost.text = "Стоимость: " + Cost.ToString("N0", MoneyCulture) + " $";
@@ -30,6 +51,8 @@ public class SpawnBox : MonoBehaviour
     {
         if(room != null)
         {
+            if (!string.IsNullOrEmpty(s) && s[0] == 'S' && room.Server >= room.MaxServers) return;
+
             Door door = GameObject.Find("DR").GetComponent<Door>();
             CloseAll();
 

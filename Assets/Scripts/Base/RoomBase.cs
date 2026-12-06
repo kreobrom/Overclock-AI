@@ -147,11 +147,12 @@ public class RoomBase : MonoBehaviour
             if (tile != null && tile.obj != "GN") { tile = null; }
             if (tile == doorTile) { tile = null; }
 
-            if (tile != highlightTile)
+            // GN подсвечена постоянно, пока идёт установка: курсор вне клетки её не гасит
+            if (tile != null && tile != highlightTile)
             {
                 if (highlightTile != null) highlightTile.OffAll();
                 highlightTile = tile;
-                if (highlightTile != null) highlightTile.Hightlight();
+                highlightTile.Hightlight();
             }
 
             if (Input.GetMouseButtonDown(0) && tile != null)
@@ -239,7 +240,8 @@ public class RoomBase : MonoBehaviour
         GenMode = true;
 
         if (highlightTile != null) { highlightTile.OffAll(); highlightTile = null; }
-        if (doorTile != null) doorTile.Hightlight();
+        // генератор ставится только на клетку GN, клетка GN подсвечивается, пока игрок выбирает куда поставить генератор
+        if (generatorTile != null) generatorTile.Hightlight();
     }
 
     public void ExitEdMod()
@@ -248,6 +250,7 @@ public class RoomBase : MonoBehaviour
         GenMode = false;
 
         if (doorTile != null) doorTile.OffAll();
+        if (generatorTile != null) generatorTile.OffAll();
         if (highlightTile != null){ highlightTile.OffAll(); highlightTile = null;}
 
         Door door = GameObject.Find("DR").GetComponent<Door>();

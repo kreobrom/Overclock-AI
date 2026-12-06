@@ -18,12 +18,6 @@ public class Generators : MonoBehaviour
         res = GameObject.Find("BaseRoom").GetComponent<Resourses>();
     }
 
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
-
     public void InstallNewGen(string gen)
     {
         OffAll();

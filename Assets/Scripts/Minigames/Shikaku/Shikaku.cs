@@ -4,11 +4,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Мини-игра «Сикаку»: поле делится на прямоугольники, в каждом ровно одно число,
-// площадь прямоугольника равна этому числу. Раунд — одно поле, без таймера.
-// Управление мышью: зажал ЛКМ и протянул прямоугольник. Пока прямоугольник валиден,
-// он показывается полупрозрачным; после отпускания становится матовым.
-// Клик по готовому прямоугольнику убирает его.
 public class Shikaku : MonoBehaviour, IMinigame
 {
   [Header("Поле")]
@@ -25,11 +20,16 @@ public class Shikaku : MonoBehaviour, IMinigame
 
   [Header("Интерфейс")]
   public TMP_Text infoField;
-  public Button exitButton;
+
   [Tooltip("Размер цифр. 0 — подобрать автоматически под клетку.")]
   public float numberFontSize = 0f;
+  [Tooltip("Заголовок окна; во время тренировки «Заказ!» заменяется на префикс тренировки")]
+  public TMP_Text header;
+  [Tooltip("Чем заменяется «Заказ!» в заголовке во время тренировки")]
+  public string trainingPrefix = "Тренировка";
 
   [Header("Звуки")]
+
   [Tooltip("Источник на этом префабе, 2D")]
   public AudioSource sfx;
   public AudioClip correct1;
@@ -82,6 +82,7 @@ public class Shikaku : MonoBehaviour, IMinigame
   private string difficultyName = "";
   private int lastColor = -1;
   private int combo;
+  private string orderHeader;
 
   private void Start()
   {
@@ -90,6 +91,8 @@ public class Shikaku : MonoBehaviour, IMinigame
 
   public void ApplyPreset(ShikakuDifficulty preset)
   {
+    UpdateHeader();
+
     if (preset == null)
     {
       StartRound();
@@ -101,6 +104,19 @@ public class Shikaku : MonoBehaviour, IMinigame
     difficultyName = preset.displayName;
 
     StartRound();
+  }
+
+  private void UpdateHeader()
+  {
+    if (header == null) return;
+    if (string.IsNullOrEmpty(orderHeader)) orderHeader = header.text;
+
+    MinigameHost host = GetComponentInParent<MinigameHost>();
+    bool training = host != null && host.IsTraining;
+
+    header.text = training && orderHeader.Contains("Заказ!")
+      ? orderHeader.Replace("Заказ!", trainingPrefix)
+      : orderHeader;
   }
 
   public void StartRound()
@@ -317,7 +333,6 @@ public class Shikaku : MonoBehaviour, IMinigame
       return;
     }
 
-    // пока курсор не ушёл с первой клетки, это ещё тап, а не протяжка
     if (cell != startCell) pointerMoved = true;
     if (pointerOnRegion)
     {
@@ -349,13 +364,11 @@ public class Shikaku : MonoBehaviour, IMinigame
     {
       if (!pointerOnRegion && cell >= 0)
       {
-        // ошибка только на реально протянутой области: одиночный клик и так всегда невалиден
         if (!TryPlace(RectBetween(startCell, cell)) && cell != startCell) PlayMistake();
       }
     }
     else if (pointerOnRegion)
     {
-      // протяжка, начатая на готовом прямоугольнике, ничего не удаляет — только короткий тап
       if (!pointerMoved) RemoveRegion(startCell);
     }
     else
@@ -394,7 +407,6 @@ public class Shikaku : MonoBehaviour, IMinigame
 
     if (col < 0 || col >= columns || row < 0 || row >= rows) return -1;
 
-    // курсор в зазоре между клетками — попадания нет
     if (x - col * step > cellSize || y - row * step > cellSize) return -1;
 
     return row * columns + col;
@@ -430,8 +442,6 @@ public class Shikaku : MonoBehaviour, IMinigame
     preview.enabled = true;
   }
 
-  // Пока тянем, прямоугольник виден, даже если площадь пока не совпала.
-  // Не закрашиваем только те области, где чисел несколько или уже стоят готовые прямоугольники.
   private bool CanPreview(RectInt area)
   {
     if (area.width <= 0 || area.height <= 0) return false;
@@ -486,7 +496,6 @@ public class Shikaku : MonoBehaviour, IMinigame
         clues++;
         clueIndex = clueAt[cell];
 
-        // в прямоугольнике может быть только одно число
         if (clues > 1) return false;
       }
     }
@@ -565,7 +574,6 @@ public class Shikaku : MonoBehaviour, IMinigame
     return palette[index];
   }
 
-  // лестница комбо: 1 → 2 → 3 ступень, ошибка сбрасывает на первую
   private void PlayCorrect()
   {
     if (sfx == null) return;

@@ -19,6 +19,7 @@ public class RecyclingConfig : MinigameConfig
       rules = Mathf.RoundToInt(preset.roundTime) + " сек · падение " + Mathf.RoundToInt(preset.fallSpeed),
       moneyReward = preset.moneyReward,
       experienceReward = preset.experienceReward,
+      usersReward = preset.usersReward,
     };
   }
 

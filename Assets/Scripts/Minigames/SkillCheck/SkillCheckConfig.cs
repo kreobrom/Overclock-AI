@@ -19,6 +19,7 @@ public class SkillCheckConfig : MinigameConfig
       rules = preset.checkTime.ToString("0.0") + " с на чек   ·   цель " + preset.targetPoints,
       moneyReward = preset.moneyReward,
       experienceReward = preset.experienceReward,
+      usersReward = preset.usersReward,
     };
   }
 

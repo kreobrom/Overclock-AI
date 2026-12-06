@@ -6,8 +6,6 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-// Пятая мини-игра: платформа ловит падающие блоки, ПКМ продаёт стопку.
-// Красная линия проходит по верхней кромке стопки: промах ниже неё сжигает всё непроданное.
 public class Recycling : MonoBehaviour, IMinigame
 {
   [Header("Поле")]
@@ -45,6 +43,10 @@ public class Recycling : MonoBehaviour, IMinigame
   public TMP_Text scoreField;
   public TMP_Text timeField;
   public TMP_Text stackField;
+  [Tooltip("Заголовок окна; во время тренировки «Заказ!» заменяется на префикс тренировки")]
+  public TMP_Text header;
+  [Tooltip("Чем заменяется «Заказ!» в заголовке во время тренировки")]
+  public string trainingPrefix = "Тренировка";
 
   [Header("Звуки")]
   public AudioSource audioSource;
@@ -80,6 +82,7 @@ public class Recycling : MonoBehaviour, IMinigame
   private bool dragging;
   private float dragOffset;
   private Coroutine flashRoutine;
+  private string orderHeader;
 
   private void Start()
   {
@@ -116,9 +119,10 @@ public class Recycling : MonoBehaviour, IMinigame
     RefreshComboNumbers();
   }
 
-  // конфиг задаёт один раунд: цель, время и скорость падения
   public void ApplyPreset(RecyclingDifficulty preset)
   {
+    UpdateHeader();
+
     if (preset == null) return;
 
     roundTime = preset.roundTime;
@@ -154,6 +158,19 @@ public class Recycling : MonoBehaviour, IMinigame
     SpawnBlock();
   }
 
+  private void UpdateHeader()
+  {
+    if (header == null) return;
+    if (string.IsNullOrEmpty(orderHeader)) orderHeader = header.text;
+
+    MinigameHost host = GetComponentInParent<MinigameHost>();
+    bool training = host != null && host.IsTraining;
+
+    header.text = training && orderHeader.Contains("Заказ!")
+      ? orderHeader.Replace("Заказ!", trainingPrefix)
+      : orderHeader;
+  }
+
   public void RequestAbort()
   {
     playing = false;
@@ -183,7 +200,7 @@ public class Recycling : MonoBehaviour, IMinigame
     dragging = false;
   }
 
-  // ПКМ: продаём всё, что лежит на платформе
+  // ПКМ продаёт всё, что лежит на платформе
   public void Sell()
   {
     if (!playing || stackCount <= 0) return;
@@ -255,7 +272,6 @@ public class Recycling : MonoBehaviour, IMinigame
     AddStackBlock(block.number, block.image.color);
     UpdateLine();
 
-    // седьмой блок продаётся автоматически
     if (stackCount >= maxStack) Sell();
   }
 
@@ -302,7 +318,6 @@ public class Recycling : MonoBehaviour, IMinigame
     rect.sizeDelta = blockSize;
     rect.anchoredPosition = new Vector2(UnityEngine.Random.Range(minX, maxX), PlayHeight - PlayHeight / 16f);
 
-    // предварительный номер: сколько блоков уже летит без промаха + текущая стопка
     int pending = 0;
     for (int i = 0; i < falling.Count; i++)
     {
@@ -324,8 +339,6 @@ public class Recycling : MonoBehaviour, IMinigame
     falling.Add(new FallingBlock { rect = rect, image = image, missed = false, label = label, number = number });
   }
 
-  // честные номера: каждый летящий блок показывает свою реальную будущую ступень стопки.
-  // поимка, продажа и сгорание мгновенно сдвигают номера и цвета у всех, кто ещё в воздухе
   private void RefreshComboNumbers()
   {
     int next = stackCount + 1;
@@ -346,7 +359,7 @@ public class Recycling : MonoBehaviour, IMinigame
     }
   }
 
-  // цифра серии на падающем блоке
+  // цифра на падающем блоке
   private TMP_Text CreateBlockLabel(RectTransform parent, int number)
   {
     GameObject go = new GameObject("Number", typeof(RectTransform));

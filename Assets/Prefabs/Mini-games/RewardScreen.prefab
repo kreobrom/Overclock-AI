@@ -124,8 +124,8 @@ MonoBehaviour:
   xpText: {fileID: 735002052}
   claimButton: {fileID: 735002063}
   sfx: {fileID: 9036187726359530310}
-  uiClick: {fileID: 8300000, guid: 2b1b296c1125605086046e8d6414f43c, type: 3}
-  coin: {fileID: 8300000, guid: 6f9e849e62d2cd9b7a25555d15c289fa, type: 3}
+  uiClick: {fileID: 8300000, guid: 7b66aff4ce4bcf540b78e154eaeadc63, type: 3}
+  coin: {fileID: 8300000, guid: b1c7e6ebfd2bbd24995e3263dd3a3923, type: 3}
   winTitle: "\u0417\u0430\u043A\u0430\u0437 \u0432\u044B\u043F\u043E\u043B\u043D\u0435\u043D!"
   loseTitle: "\u0417\u0430\u043A\u0430\u0437 \u043F\u0440\u043E\u0432\u0430\u043B\u0435\u043D."
   winColor: {r: 0.053666778, g: 0.16981131, b: 0.09458776, a: 1}
@@ -134,7 +134,6 @@ MonoBehaviour:
   moneyColor: {r: 1, g: 0.82, b: 0.35, a: 1}
   xpColor: {r: 0.35, g: 0.65, b: 1, a: 1}
   countTime: 0.7
-  popTime: 0.18
 --- !u!82 &9036187726359530310
 AudioSource:
   m_ObjectHideFlags: 0
