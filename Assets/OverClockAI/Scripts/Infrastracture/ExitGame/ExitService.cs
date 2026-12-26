@@ -1,9 +1,10 @@
 using UnityEngine;
 
-public class ExitGame : MonoBehaviour
+public class ExitService
 {
     public void Exit()
     {
         Application.Quit();
+        Debug.Log("Exit");
     }
 }
