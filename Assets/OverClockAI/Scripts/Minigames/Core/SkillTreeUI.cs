@@ -2,49 +2,59 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using VContainer;
 
 public class SkillTreeUI : MonoBehaviour
 {
-  [Header("Данные")]
-  public SkillTreeConfig config;
+    [Header("Данные")]
+    public SkillTreeConfig config;
 
-  [Header("Экономика")]
-  public Resourses resourses;
+    [Header("Экономика")]
+    public Resourses resourses;
 
-  [Header("Вид узлов")]
-  [Tooltip("Оттенок значка, пока узел закрыт")]
-  public Color lockedTint;
+    [Header("Вид узлов")]
+    [Tooltip("Оттенок значка, пока узел закрыт")]
+    public Color lockedTint;
 
-  [Header("Награда узла")]
-  [Tooltip("Хост, которому узел сообщает об открытии игр и сложностей")]
-  public MinigameHost host;
+    [Header("Награда узла")]
+    [Tooltip("Хост, которому узел сообщает об открытии игр и сложностей")]
+    public MinigameHost host;
 
-  [Header("Звук")]
-  public AudioSource sfx;
-  public AudioClip uiClick;
-  public AudioClip mistake;
-  public AudioClip correct;
+    [Header("Звук")]
+    public AudioSource sfx;
+    public AudioClip uiClick;
+    public AudioClip mistake;
+    public AudioClip correct;
 
-  [Header("Описание узла")]
-  [Tooltip("Окно описания узла по центру экрана: заранее выключенный инстанс префаба. Клик по узлу включает его и переписывает данные")]
-  public GameObject infoWindow;
-  [Tooltip("Название узла — имя объекта, по которому кликнули")]
-  public TMP_Text infoTitle;
-  [Tooltip("Цена узла в XP")]
-  public TMP_Text infoCost;
-  [Tooltip("Что даёт узел: игры и дополнительные сложности")]
-  public TMP_Text infoUnlocks;
-  [Tooltip("Кнопка покупки; обработчик вешает код, назначать в инспекторе не нужно")]
-  public Button infoBuy;
+    [Header("Описание узла")]
+    [Tooltip("Окно описания узла по центру экрана: заранее выключенный инстанс префаба. Клик по узлу включает его и переписывает данные")]
+    public GameObject infoWindow;
+    [Tooltip("Название узла — имя объекта, по которому кликнули")]
+    public TMP_Text infoTitle;
+    [Tooltip("Цена узла в XP")]
+    public TMP_Text infoCost;
+    [Tooltip("Что даёт узел: игры и дополнительные сложности")]
+    public TMP_Text infoUnlocks;
+    [Tooltip("Кнопка покупки; обработчик вешает код, назначать в инспекторе не нужно")]
+    public Button infoBuy;
 
-  private string selectedNode;
-  private bool infoWired;
+    private string selectedNode;
+    private bool infoWired;
 
-  private readonly Dictionary<string, bool> unlocked = new Dictionary<string, bool>();
-  private readonly Dictionary<string, RectTransform> nodes = new Dictionary<string, RectTransform>();
-  private readonly Dictionary<string, List<Image>> nodeImages = new Dictionary<string, List<Image>>();
+    private readonly Dictionary<string, bool> unlocked = new Dictionary<string, bool>();
+    private readonly Dictionary<string, RectTransform> nodes = new Dictionary<string, RectTransform>();
+    private readonly Dictionary<string, List<Image>> nodeImages = new Dictionary<string, List<Image>>();
 
-  private bool built;
+    private bool built;
+
+    private XPServices _xpServices;
+
+    [Inject]
+    private void Construct(XPServices xpServices)
+    {
+        _xpServices = xpServices;
+    }
+
 
   private void OnEnable()
   {
@@ -176,13 +186,12 @@ public class SkillTreeUI : MonoBehaviour
     }
 
     int cost = Mathf.Max(0, def.cost);
-    if (resourses == null || resourses.XP < cost)
+    if (!_xpServices.TrySpendXP(cost))
     {
       PlaySound(mistake);
       return false;
     }
 
-    resourses.XP -= cost;
     unlocked[id] = true;
 
     if (host != null)

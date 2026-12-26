@@ -1,26 +1,34 @@
 using UnityEngine;
+using VContainer;
 
 // Мост между мини-играми и экономикой
 public class MinigameRewardLink : MonoBehaviour
 {
-  public MinigameHost host;
-  public Resourses resourses;
+    public MinigameHost host;
 
-  private void OnEnable()
-  {
-    if (host != null) host.RewardsClaimed += Apply;
-  }
+    private MoneyServices _moneyServices;
+    private XPServices _XPServices;
 
-  private void OnDisable()
-  {
-    if (host != null) host.RewardsClaimed -= Apply;
-  }
+    [Inject]
+    private void Construct(MoneyServices moneyServices, XPServices xpServices)
+    {
+        _moneyServices = moneyServices;
+        _XPServices = xpServices;
+    }
 
-  private void Apply(int money, int experience)
-  {
-    if (resourses == null) return;
+    private void OnEnable()
+    {
+        if (host != null) host.RewardsClaimed += Apply;
+    }
 
-    resourses.Money += money;
-    resourses.XP += experience;
-  }
+    private void OnDisable()
+    {
+        if (host != null) host.RewardsClaimed -= Apply;
+    }
+
+    private void Apply(int money, int experience)
+    {
+        _moneyServices.AddMoney(money);
+        _XPServices.AddXP(experience);
+    }
 }

@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using VContainer;
 
 public class SpawnBox : MonoBehaviour
 {
@@ -22,6 +23,14 @@ public class SpawnBox : MonoBehaviour
     public GameObject panel;
 
     private Button button;
+
+    private MoneyServices _moneyServices;
+
+    [Inject]
+    private void Construct(MoneyServices moneyServices)
+    {
+        _moneyServices = moneyServices;
+    }
 
     private void OnEnable()
     {
@@ -58,11 +67,10 @@ public class SpawnBox : MonoBehaviour
 
             if (!door.IsUnderDoor)
             {
-                if (room.Money >= Cost)
+                if (_moneyServices.TrySpendMoney(Cost))
                 {
                     door.CreateObj(s);
                     Buy.SetActive(true);
-                    room.Money -= Cost;
                 }
                 else NotEnough.SetActive(true);
             }
